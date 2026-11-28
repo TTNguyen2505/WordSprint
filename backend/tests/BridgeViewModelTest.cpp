@@ -188,9 +188,10 @@ int main(int argc, char **argv) {
     const auto startA1 = [&bridge]() {
         return parse(bridge.startStage(request({{"userId", sampleUserId}, {"stageId", a1StageId}})));
     };
-    for (const auto &test: std::array<std::pair<const char *, const char *>, 3>{
-                 {{"NULL", "missing"}, {"'storage/audio/hello.wav'", "not_found"},
-                  {"'../audio/hello.mp3'", "invalid_path"}}}) {
+    for (const auto &test:
+         std::array<std::pair<const char *, const char *>, 3>{{{"NULL", "missing"},
+                                                               {"'storage/audio/hello.wav'", "not_found"},
+                                                               {"'../audio/hello.mp3'", "invalid_path"}}}) {
         require(audioChanges.exec(QStringLiteral("UPDATE word_pool SET audio_path = %1 WHERE cefr_level = 'A1'")
                                           .arg(QString::fromLatin1(test.first))),
                 "Could not update audio fallback for validation");

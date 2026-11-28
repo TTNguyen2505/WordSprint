@@ -17,7 +17,6 @@ public:
     explicit StageRepository(DatabaseManager &databaseManager);
 
     std::optional<std::vector<Topic>> getAllTopics();
-    std::vector<Stage> getStagesByTopicId(int topicId);
     std::optional<Stage> getStageById(int stageId);
     std::optional<std::vector<StageStatusDTO>> getStagesWithUnlockStatus(int userId);
     std::optional<std::vector<StageMapItem>> getStageMapForUser(int userId);
