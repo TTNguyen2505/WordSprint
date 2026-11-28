@@ -34,6 +34,35 @@ namespace {
         QString status;
     };
 
+    QJsonObject parseJsonObject(const QString &jsonStr) {
+        const QString trimmed = jsonStr.trimmed();
+        if (trimmed.isEmpty()) {
+            return {};
+        }
+
+        QJsonParseError error;
+        const QJsonDocument doc = QJsonDocument::fromJson(trimmed.toUtf8(), &error);
+        if (error.error != QJsonParseError::NoError || !doc.isObject()) {
+            qWarning() << "BridgeController JSON parse error:" << error.errorString();
+            return {};
+        }
+        return doc.object();
+    }
+
+    QJsonObject requestPayload(const QJsonObject &request) {
+        const auto payload = request.value(QStringLiteral("payload"));
+        return payload.isObject() ? payload.toObject() : request;
+    }
+
+    QString buildJsonResponse(const QVariantMap &response) {
+        return QString::fromUtf8(QJsonDocument::fromVariant(response).toJson(QJsonDocument::Compact));
+    }
+
+    QString buildJsonErrorResponse(const QString &errorMessage) {
+        return buildJsonResponse(
+                {{QStringLiteral("status"), QStringLiteral("error")}, {QStringLiteral("message"), errorMessage}});
+    }
+
     AudioFallbackResource audioFallbackResource(const std::optional<std::string> &audioPath) {
         if (!audioPath.has_value() || audioPath->empty()) {
             return {{}, QStringLiteral("missing")};
@@ -102,30 +131,12 @@ namespace {
     }
 } // namespace
 
-QJsonObject BridgeController::parseJson(const QString &jsonStr) const {
-    const QString trimmed = jsonStr.trimmed();
-    if (trimmed.isEmpty()) {
-        return {};
-    }
+QJsonObject BridgeController::parseJson(const QString &jsonStr) const { return parseJsonObject(jsonStr); }
 
-    QJsonParseError error;
-    const QJsonDocument doc = QJsonDocument::fromJson(trimmed.toUtf8(), &error);
-    if (error.error != QJsonParseError::NoError || !doc.isObject()) {
-        qWarning() << "BridgeController::parseJson - parse error:" << error.errorString();
-        return {};
-    }
-    return doc.object();
-}
-
-QString BridgeController::buildResponse(const QVariantMap &obj) const {
-    return QString::fromUtf8(QJsonDocument::fromVariant(obj).toJson(QJsonDocument::Compact));
-}
+QString BridgeController::buildResponse(const QVariantMap &obj) const { return buildJsonResponse(obj); }
 
 QString BridgeController::buildErrorResponse(const QString &errorMessage) const {
-    QVariantMap obj;
-    obj[QStringLiteral("status")] = QStringLiteral("error");
-    obj[QStringLiteral("message")] = errorMessage;
-    return buildResponse(obj);
+    return buildJsonErrorResponse(errorMessage);
 }
 
 QString BridgeController::startStage(const QString &requestJson) {
@@ -137,10 +148,7 @@ QString BridgeController::startStage(const QString &requestJson) {
     if (request.isEmpty()) {
         return buildErrorResponse(QStringLiteral("Invalid JSON payload for startStage"));
     }
-    const QJsonObject payload = request.contains(QStringLiteral("payload")) &&
-                                                request.value(QStringLiteral("payload")).isObject()
-                                        ? request.value(QStringLiteral("payload")).toObject()
-                                        : request;
+    const QJsonObject payload = requestPayload(request);
     const int userId = payload.value(QStringLiteral("userId")).toInt();
     const int stageId = payload.value(QStringLiteral("stageId")).toInt();
     if (userId <= 0 || stageId <= 0) {
@@ -151,9 +159,8 @@ QString BridgeController::startStage(const QString &requestJson) {
     if (!stageMap.has_value()) {
         return buildErrorResponse(QStringLiteral("Could not load stage map for user"));
     }
-    const auto selectedStage = std::find_if(stageMap->begin(), stageMap->end(), [stageId](const StageMapItem &item) {
-        return item.stage_id == stageId;
-    });
+    const auto selectedStage = std::find_if(stageMap->begin(), stageMap->end(),
+                                            [stageId](const StageMapItem &item) { return item.stage_id == stageId; });
     if (selectedStage == stageMap->end()) {
         return buildErrorResponse(QStringLiteral("Stage was not found"));
     }
@@ -208,38 +215,11 @@ QString BridgeController::startStage(const QString &requestJson) {
     response[QStringLiteral("passScore")] = stage->pass_score;
     response[QStringLiteral("words")] = words;
 
-    emit stageStarted(stage->stage_id);
     return buildResponse(response);
 }
 
-QString BridgeController::getStageMap(const QString &requestJson) {
-    if (m_stageRepository == nullptr) {
-        return buildErrorResponse(QStringLiteral("Stage repository is unavailable"));
-    }
-
-    const QJsonObject request = parseJson(requestJson);
-    if (request.isEmpty()) {
-        return buildErrorResponse(QStringLiteral("Invalid JSON payload for getStageMap"));
-    }
-    const QJsonObject payload = request.contains(QStringLiteral("payload")) &&
-                                                request.value(QStringLiteral("payload")).isObject()
-                                        ? request.value(QStringLiteral("payload")).toObject()
-                                        : request;
-    const int userId = payload.value(QStringLiteral("userId")).toInt();
-    if (userId <= 0) {
-        return buildErrorResponse(QStringLiteral("A valid userId is required"));
-    }
-
-    const auto topics = m_stageRepository->getAllTopics();
-    const auto stageItems = m_stageRepository->getStageMapForUser(userId);
-    if (!topics.has_value() || !stageItems.has_value()) {
-        return buildErrorResponse(QStringLiteral("Could not load stage map"));
-    }
-    return buildResponse(stageMapToVariant(userId, *topics, *stageItems));
-}
-
 QString BridgeController::completeStage(const QString &requestJson) {
-    const QJsonObject req = parseJson(requestJson);
+    const QJsonObject req = requestPayload(parseJson(requestJson));
     if (req.isEmpty()) {
         return buildErrorResponse(QStringLiteral("Invalid JSON payload for completeStage"));
     }
@@ -260,14 +240,13 @@ QString BridgeController::completeStage(const QString &requestJson) {
         return buildErrorResponse(QStringLiteral("Stage was not found"));
     }
 
-    const auto unlockedStages = m_stageRepository->getStageMapForUser(userId);
+    const auto unlockedStages = m_stageRepository->getStagesWithUnlockStatus(userId);
     if (!unlockedStages.has_value()) {
-        return buildErrorResponse(QStringLiteral("Could not load stage map for user"));
+        return buildErrorResponse(QStringLiteral("Could not load stage progress for user"));
     }
     const auto completedStage =
-            std::find_if(unlockedStages->begin(), unlockedStages->end(), [stageId](const StageMapItem &item) {
-                return item.stage_id == stageId;
-            });
+            std::find_if(unlockedStages->begin(), unlockedStages->end(),
+                         [stageId](const StageStatusDTO &status) { return status.stage.stage_id == stageId; });
     if (completedStage == unlockedStages->end()) {
         return buildErrorResponse(QStringLiteral("Stage was not found"));
     }
@@ -296,19 +275,17 @@ QString BridgeController::completeStage(const QString &requestJson) {
     if (!topics.has_value() || !stageMap.has_value()) {
         return buildErrorResponse(QStringLiteral("Record saved, but the stage map could not be refreshed"));
     }
-    const std::vector<CEFRLevel> cefrLevels = {CEFRLevel::A1, CEFRLevel::A2, CEFRLevel::B1,
-                                               CEFRLevel::B2, CEFRLevel::C1, CEFRLevel::C2};
-    const std::optional<CEFRLevel> currentLevel = cefrLevelFromName(stage->cefr_level);
-    if (currentLevel.has_value()) {
-        const auto currentLevelPosition = std::find(cefrLevels.begin(), cefrLevels.end(), *currentLevel);
-        if (currentLevelPosition != cefrLevels.end() && currentLevelPosition + 1 != cefrLevels.end()) {
-            const std::string nextLevel = cefrLevelName(*(currentLevelPosition + 1));
+    const auto refreshedStage = std::find_if(stages->begin(), stages->end(), [stageId](const StageStatusDTO &status) {
+        return status.stage.stage_id == stageId;
+    });
+    if (refreshedStage != stages->end()) {
+        nextStageId = refreshedStage->preview_next_stage_id;
+        if (nextStageId > 0) {
             const auto nextStage =
-                    std::find_if(stages->begin(), stages->end(), [&stage, &nextLevel](const auto &status) {
-                        return status.stage.topic_id == stage->topic_id && status.stage.cefr_level == nextLevel;
+                    std::find_if(stages->begin(), stages->end(), [nextStageId](const StageStatusDTO &status) {
+                        return status.stage.stage_id == nextStageId;
                     });
             if (nextStage != stages->end()) {
-                nextStageId = nextStage->stage.stage_id;
                 nextStageUnlocked = nextStage->is_unlocked;
             }
         }
@@ -323,62 +300,6 @@ QString BridgeController::completeStage(const QString &requestJson) {
     response[QStringLiteral("nextStageId")] = nextStageId;
     response[QStringLiteral("stageMap")] = stageMapToVariant(userId, *topics, *stageMap);
 
-    emit stageCompleted(stageId, score);
-    emit stageMapChanged(userId);
-    return buildResponse(response);
-}
-
-QString BridgeController::processAnswer(const QString &requestJson) {
-    const QJsonObject req = parseJson(requestJson);
-    if (req.isEmpty()) {
-        return buildErrorResponse(QStringLiteral("Invalid JSON payload for processAnswer"));
-    }
-
-    QJsonObject payload = req;
-    const bool hasNestedPayload =
-            req.contains(QStringLiteral("payload")) && req.value(QStringLiteral("payload")).isObject();
-    if (hasNestedPayload) {
-        payload = req.value(QStringLiteral("payload")).toObject();
-    }
-
-    const QString answer = payload.value(QStringLiteral("answer")).toString().trimmed();
-    const QString expected = payload.value(QStringLiteral("expected")).toString().trimmed();
-
-    bool isCorrect = false;
-    if (!expected.isEmpty()) {
-        isCorrect = (answer.compare(expected, Qt::CaseInsensitive) == 0);
-    } else {
-        isCorrect = !answer.isEmpty();
-    }
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("correct")] = isCorrect;
-    response[QStringLiteral("score")] = isCorrect ? 100 : 0;
-    response[QStringLiteral("timeRemaining")] = payload.value(QStringLiteral("timeRemaining")).toDouble(60.0);
-    return buildResponse(response);
-}
-
-QString BridgeController::getAllTopics() {
-    if (m_stageRepository == nullptr) {
-        return buildErrorResponse(QStringLiteral("Stage repository is unavailable"));
-    }
-
-    const auto allTopics = m_stageRepository->getAllTopics();
-    if (!allTopics.has_value()) {
-        return buildErrorResponse(QStringLiteral("Could not load topics"));
-    }
-    QVariantList topics;
-    for (const Topic &topic: *allTopics) {
-        QVariantMap item;
-        item[QStringLiteral("topicId")] = topic.id;
-        item[QStringLiteral("topicName")] = QString::fromStdString(topic.name);
-        topics.append(item);
-    }
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("topics")] = topics;
     return buildResponse(response);
 }
 
@@ -448,7 +369,7 @@ QString BridgeController::createProfile(const QString &requestJson) {
     if (!m_userRepository) {
         return buildErrorResponse(QStringLiteral("User repository is unavailable"));
     }
-    const QString name = parseJson(requestJson).value(QStringLiteral("name")).toString();
+    const QString name = requestPayload(parseJson(requestJson)).value(QStringLiteral("name")).toString();
     static const QRegularExpression usernamePattern(QStringLiteral("^[a-zA-Z0-9_]{3,20}$"));
     if (!usernamePattern.match(name).hasMatch()) {
         return buildErrorResponse(QStringLiteral("Username must contain 3-20 letters, numbers, or underscores"));
@@ -465,7 +386,7 @@ QString BridgeController::updateAudio(const QString &requestJson) {
     if (!m_userRepository) {
         return buildErrorResponse(QStringLiteral("User repository is unavailable"));
     }
-    const QJsonObject req = parseJson(requestJson);
+    const QJsonObject req = requestPayload(parseJson(requestJson));
     const int userId = req.value(QStringLiteral("userId")).toInt();
     const auto musicEnabled = req.value(QStringLiteral("musicEnabled"));
     const auto soundEnabled = req.value(QStringLiteral("soundEnabled"));
@@ -486,7 +407,7 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
     if (!m_recordRepository) {
         return buildErrorResponse(QStringLiteral("Record repository is unavailable"));
     }
-    const QJsonObject req = parseJson(requestJson);
+    const QJsonObject req = requestPayload(parseJson(requestJson));
     if (!req.contains(QStringLiteral("stageId")) ||
         (!req.value(QStringLiteral("stageId")).isNull() && req.value(QStringLiteral("stageId")).toInt() <= 0)) {
         return buildErrorResponse(QStringLiteral("A valid stageId or null is required"));
@@ -521,100 +442,4 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
         }
     }
     return buildResponse({{QStringLiteral("status"), QStringLiteral("ok")}, {QStringLiteral("records"), rows}});
-}
-
-QString BridgeController::getStagesByTopicId(int topicId) {
-    if (m_stageRepository == nullptr) {
-        return buildErrorResponse(QStringLiteral("Stage repository is unavailable"));
-    }
-    if (topicId <= 0) {
-        return buildErrorResponse(QStringLiteral("A valid topicId is required"));
-    }
-
-    QVariantList stages;
-    for (const Stage &stage: m_stageRepository->getStagesByTopicId(topicId)) {
-        QVariantMap item;
-        item[QStringLiteral("stageId")] = stage.stage_id;
-        item[QStringLiteral("topicId")] = stage.topic_id;
-        item[QStringLiteral("cefrLevel")] = QString::fromStdString(stage.cefr_level);
-        item[QStringLiteral("timeLimit")] = stage.time_limit;
-        item[QStringLiteral("questionCount")] = stage.question_count;
-        item[QStringLiteral("passScore")] = stage.pass_score;
-        stages.append(item);
-    }
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("stages")] = stages;
-    return buildResponse(response);
-}
-
-QString BridgeController::processMessage(const QString &requestJson) {
-    const QJsonObject req = parseJson(requestJson);
-    if (req.isEmpty()) {
-        return buildErrorResponse(QStringLiteral("Empty or invalid JSON message"));
-    }
-
-    const QString action = req.value(QStringLiteral("action")).toString();
-    if (action == QStringLiteral("startStage") || action == QStringLiteral("startGame")) {
-        return startStage(requestJson);
-    }
-    if (action == QStringLiteral("selectStage")) {
-        return startStage(requestJson);
-    }
-    if (action == QStringLiteral("completeStage") || action == QStringLiteral("endGame")) {
-        return completeStage(requestJson);
-    }
-    if (action == QStringLiteral("getStageMap")) {
-        return getStageMap(requestJson);
-    }
-    if (action == QStringLiteral("processAnswer")) {
-        return processAnswer(requestJson);
-    }
-    if (action == QStringLiteral("getAllTopics")) {
-        return getAllTopics();
-    }
-    if (action == QStringLiteral("getStagesByTopicId")) {
-        return getStagesByTopicId(req.value(QStringLiteral("topicId")).toInt());
-    }
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("message")] = QStringLiteral("Action processed: ") + action;
-    return buildResponse(response);
-}
-
-QString BridgeController::saveProgress(const QString &requestJson) {
-    const QJsonObject req = parseJson(requestJson);
-    if (req.isEmpty() || !req.contains(QStringLiteral("stagesUnlocked"))) {
-        return buildErrorResponse(QStringLiteral("Invalid JSON payload for saveProgress"));
-    }
-
-    const int userId = req.value(QStringLiteral("userId")).toInt();
-    const int stagesUnlocked = req.value(QStringLiteral("stagesUnlocked")).toInt();
-    if (userId <= 0 || stagesUnlocked <= 0) {
-        return buildErrorResponse(QStringLiteral("Invalid userId or stagesUnlocked value"));
-    }
-    m_unlockedStagesByUser.insert(userId, std::max(m_unlockedStagesByUser.value(userId, 1), stagesUnlocked));
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("message")] = QStringLiteral("Progress saved successfully");
-    return buildResponse(response);
-}
-
-QString BridgeController::loadProgress(const QString &requestJson) {
-    const QJsonObject req = parseJson(requestJson);
-    if (req.isEmpty()) {
-        return buildErrorResponse(QStringLiteral("Invalid JSON payload for loadProgress"));
-    }
-    const int userId = req.value(QStringLiteral("userId")).toInt();
-    if (userId <= 0) {
-        return buildErrorResponse(QStringLiteral("A valid userId is required"));
-    }
-
-    QVariantMap response;
-    response[QStringLiteral("status")] = QStringLiteral("ok");
-    response[QStringLiteral("stagesUnlocked")] = m_unlockedStagesByUser.value(userId, 1);
-    return buildResponse(response);
 }
