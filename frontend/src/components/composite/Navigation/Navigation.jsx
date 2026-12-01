@@ -28,7 +28,7 @@ function Navigation({
             role="tablist"
             className={twMerge(
                 clsx(
-                    "flex w-[652px] max-w-full items-start gap-2xs overflow-x-auto bg-surface-panel px-md py-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                    "flex w-[600px] max-w-full items-start gap-2xs overflow-x-auto bg-surface-panel px-md py-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
                     "border-[length:var(--border-width-default)] border-stroke-default",
                     "shadow-elevation-200",
                     className
