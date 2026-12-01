@@ -2,59 +2,45 @@
 % @file 05_conclusion.tex
 % @brief Conclusion chapter for WordSprint report.
 
-\chapter{K?t lu?n}
+\chapter{Tổng kết}
 \label{chap:conclusion}
 
-% -------------------------------------------------
-% 5.1 K?t qu? d?t du?c
-% -------------------------------------------------
-\section{K?t qu? d?t du?c}
+\section{Kết quả đạt được}
 \label{sec:results}
-D?a tr�n m?c ti�u d? ra trong \ref{sec:objectives} c?a Chuong \ref{chap:introduction}, d? �n WordSprint d� ho�n thi?n c�c t�nh nang c?t l�i sau:
+Đối chiếu với mục tiêu tại Mục~\ref{sec:objectives}, đề tài đã xây dựng được WordSprint thành một ứng dụng desktop hỗ trợ luyện từ vựng tiếng Anh theo tiến trình màn chơi. Các kết quả chính gồm:
 \begin{itemize}
-    \item C�c lo?i c�u d? da d?ng: Scramble, Fill-in-the-Blank v� Audio du?c tri?n khai d?y d?, d�p ?ng y�u c?u cung c?p c�ng c? h?c t? v?ng da d?ng cho ngu?i d�ng ? m?i tr�nh d? CEFR.
-    \item Qu?n l� ngu?i d�ng v� h? so: H? tr? da h? so tr�n c�ng m�y t�nh, luu tr? ti?n d?, di?m s? v� th�nh t?u du?i d?ng file JSON, d�p ?ng m?c ti�u "h? tr? ngu?i d�ng ? m?i tr�nh d?".
-    \item H? th?ng t�nh di?m v� x?p h?ng: C�ng th?c di?m \eqref{eq:score} du?c �p d?ng, di?m du?c t?ng h?p v� hi?n th? b?ng x?p h?ng n?i b?, th?c hi?n m?c ti�u "d�nh gi� hi?u qu? h?c t?p".
-    \item Ki?n tr�c hai l?p r� r�ng: Backend du?c x�y d?ng b?ng C++20/Qt6, Frontend b?ng React?+?Vite?+?Tailwind CSS, tuong t�c qua QtWebChannel. Ki?n tr�c n�y mang l?i l?i th? v? hi?u nang (?ng d?ng g?c) v� kh? nang m? r?ng (c� th? thay th? frontend b?ng b?t k? SPA n�o).
-    \item Quy tr�nh x�y d?ng v� tri?n khai t? d?ng: S? d?ng CMake cho backend, Vite cho frontend, d?ng th?i cung c?p c�c script build v� ch?y debug, d�p ?ng y�u c?u "c�i d?t, bi�n d?ch, kh?i ch?y h? th?ng th?c t?".
-    \item Ki?m th? to�n di?n: C�c k?ch b?n ki?m th? ch?c nang v� bi�n d� du?c th?c hi?n v� ghi l?i trong B?ng \ref{tab:test_results}, cho th?y t?t c? c�c ch?c nang ch�nh ho?t d?ng ?n d?nh.
+    \item Hoàn thiện ứng dụng desktop kết hợp Qt/C++ với giao diện React chạy trong Qt WebEngine; frontend và backend trao đổi dữ liệu qua Qt WebChannel.
+    \item Triển khai các chức năng hồ sơ người chơi, tùy chỉnh âm thanh, xem tiến độ, chọn màn, chơi câu hỏi dạng xáo trộn chữ, điền khuyết và audio, cùng màn kết quả và bảng xếp hạng.
+    \item Sử dụng SQLite để lưu hồ sơ, thiết lập, cấu hình màn chơi và lịch sử kết quả. Tiến độ cùng điểm tổng được tổng hợp từ các bản ghi; phiên chơi và từng câu trả lời không được lưu riêng.
+    \item Phân chia trách nhiệm giữa các thành phần: backend truy vấn dữ liệu, kiểm tra điều kiện màn và lưu kết quả; frontend tạo câu hỏi, quản lý đồng hồ, câu trả lời và điểm trong phiên.
+    \item Thiết lập quy trình build frontend bằng Vite và backend bằng CMake/Qt, hỗ trợ chạy ứng dụng với frontend được đóng gói hoặc từ máy chủ phát triển.
 \end{itemize}
 
-Nh?ng k?t qu? tr�n cho th?y WordSprint kh�ng ch? d�p ?ng d?y d? c�c m?c ti�u ch?c nang m� c�n th? hi?n uu di?m v?:
-\begin{itemize}
-    \item Ki?n tr�c m�-dun: T�ch bi?t r� r�ng gi?a backend v� frontend, gi�p ph�t tri?n d?ng th?i v� d? d�ng m? r?ng.
-    \item Thi?t k? OOP: �p d?ng c�c nguy�n t?c Encapsulation, Inheritance v� Polymorphism, c�ng m?u Factory Method cho vi?c t?o puzzle, t?o n?n t?ng cho vi?c th�m c�c lo?i tr� choi m?i m� kh�ng ?nh hu?ng d?n code hi?n t?i.
-    \item Hi?u nang: ?ng d?ng desktop du?c bi�n d?ch native, ti�u th? t�i nguy�n th?p hon so v?i c�c gi?i ph�p Electron.
-\end{itemize}
+Những kết quả này cho thấy các luồng cốt lõi của một ứng dụng luyện tập ngoại tuyến đã được hiện thực, từ quản lý hồ sơ và tiến độ đến chơi màn và xem thành tích. Kiến trúc hiện tại phù hợp với phạm vi ứng dụng đơn máy; báo cáo chưa có đánh giá người dùng để định lượng mức cải thiện khả năng ghi nhớ từ vựng.
 
-% -------------------------------------------------
-% 5.2 H?n ch? v� hu?ng ph�t tri?n
-% -------------------------------------------------
-\section{H?n ch? v� hu?ng ph�t tri?n}
+\section{Hạn chế}
 \label{sec:limitations}
-M?c d� d� d?t du?c nhi?u k?t qu?, phi�n b?n hi?n t?i v?n c�n m?t s? h?n ch?:
+Phiên bản hiện tại còn một số giới hạn cần được tính đến khi sử dụng và phát triển tiếp:
 \begin{itemize}
-    \item Luu tr? d? li?u c�n don gi?n: T?t c? d? li?u (t? v?ng, h? so, di?m) du?c luu du?i d?ng JSON c?c b?, chua c� co ch? d?ng b? da thi?t b? ho?c sao luu d�m m�y.
-    \item S? lu?ng puzzle h?n ch?: Ch? h? tr? ba lo?i puzzle co b?n; chua c� c�c d?ng n�ng cao nhu �Word Search�, �Crossword� ho?c �Multiplayer challenge�.
-    \item Thi?u h? tr? da ng�n ng?: Giao di?n v� n?i dung hi?n ch? h? tr? ti?ng Anh; chua c� co ch? qu?c t? ho� (i18n).
-    \item Audio chua t?i uu: �m thanh du?c t?i t? file tinh, chua c� t�nh nang di?u ch?nh t?c d? ph�t hay h? tr? da ngu?n �m thanh.
-    \item Giao di?n chua ho�n thi?n: M?c d� s? d?ng Tailwind CSS, m?t s? th�nh ph?n UI v?n c�n m?u th? nghi?m v� chua d�p ?ng d?y d? ti�u chu?n truy c?p (accessibility).
-    \item Ki?m th? ph?n m?m chua t? d?ng to�n di?n: C�c test backend hi?n ch? l� unit test co b?n; chua c� h? th?ng CI/CD d? t? d?ng ch?y to�n b? b? test tr�n m?i commit.
+    \item Dữ liệu được lưu cục bộ trong SQLite, chưa có đồng bộ giữa nhiều thiết bị hoặc cơ chế sao lưu và khôi phục dành cho người dùng.
+    \item Dữ liệu seed hiện tập trung vào một chủ đề với các màn A1, A2, B1 và B2; dù cấu trúc và luật chơi có xét đến các cấp CEFR cao hơn, nội dung C1 và C2 chưa được cung cấp đầy đủ.
+    \item Logic câu hỏi, đồng hồ và tính điểm nằm ở frontend. Backend kiểm tra yêu cầu hoàn tất trước khi ghi nhận nhưng không tái thực hiện toàn bộ phép tính của phiên, nên kết quả chưa có cơ chế xác minh mạnh trước hành vi sửa đổi phía client.
+    \item Một số lối vào như Help, Exit và Gameplay tổng quát vẫn chưa có chức năng hoàn chỉnh; người chơi cần bắt đầu màn từ bản đồ màn chơi.
+    \item Các tệp kiểm thử tự động đã được loại khỏi dự án. Danh sách kiểm tra trong Chương~\ref{chap:implementation} chưa thay thế cho bộ kiểm thử hồi quy hoặc kiểm thử đầu-cuối.
+    \item Chưa có thử nghiệm với người học để đánh giá khả năng sử dụng, mức độ duy trì động lực hoặc hiệu quả ghi nhớ sau một khoảng thời gian.
 \end{itemize}
 
-\subsection{Hu?ng ph�t tri?n trong tuong lai}
+\section{Hướng phát triển}
 \label{subsec:future_work}
-D?a tr�n c�c h?n ch? tr�n, ch�ng t�i d? xu?t c�c c�ng vi?c m? r?ng kh? thi:
+Các hướng phát triển nên ưu tiên độ tin cậy và chiều sâu nội dung trước khi mở rộng phạm vi sản phẩm:
 \begin{enumerate}
-    \item Tri?n khai backend d? li?u: �p d?ng SQLite ho?c m?t server RESTful (Spring/Node) d? luu tr? d? li?u m?t c�ch c� c?u tr�c, h? tr? d?ng b? da thi?t b? v� sao luu d�m m�y.
-    \item M? r?ng danh m?c puzzle: Ph�t tri?n c�c lo?i tr� choi nhu Word Search, Crossword, Quiz-based v� ch? d? da ngu?i choi (multiplayer) th�ng qua WebSocket.
-    \item H? tr? da ng�n ng?: S? d?ng thu vi?n i18n cho React v� Qt, cho ph�p ngu?i d�ng ch?n ng�n ng? giao di?n v� t? v?ng (v� d? ti?ng Ph�p, ti?ng T�y Ban Nha).
-    \item C?i thi?n �m thanh: T�ch h?p thu vi?n audio x? l� (Qt Multimedia) d? cho ph�p ngu?i d�ng di?u ch?nh t?c d?, d? l?n v� s? d?ng ngu?n �m thanh d?ng.
-    \item N�ng cao UI/UX: �p d?ng c�c guideline v? truy c?p (WCAG), t?i uu ho� b? c?c, th�m animation mu?t m� v� ch? d? dark mode.
-    \item T? d?ng ho� ki?m th? v� CI/CD: X�y d?ng pipeline CI (GitHub Actions) d? ch?y unit test, integration test v� end-to-end test (Playwright) tr�n m?i pull-request, d?ng th?i t?o b?n ph�t h�nh t? d?ng.
-    \item T�ch h?p AI h? tr? h?c: S? d?ng Gemini API ho?c m� h�nh ng�n ng? d? g?i � t? v?ng, t?o c�u h?i ng?u nhi�n v� cung c?p ph�n t�ch ti?n d? h?c t?p cho ngu?i d�ng.
+    \item Bổ sung, rà soát và mở rộng kho từ vựng, hình ảnh và audio cho nhiều chủ đề và đầy đủ các cấp CEFR; bảo đảm tài nguyên đi kèm có chất lượng và đường dẫn hợp lệ.
+    \item Tăng độ tin cậy của kết quả bằng cách đưa thêm quy tắc xác minh điểm và điều kiện hoàn thành vào backend; cân nhắc lưu thông tin phiên cần thiết để đối chiếu trước khi ghi kết quả.
+    \item Bổ sung kiểm thử tự động cho repository, bridge và view model, sau đó xây dựng kiểm thử đầu-cuối cho các luồng hồ sơ, chơi màn và bảng xếp hạng. Có thể tích hợp các bước này vào quy trình CI khi bộ kiểm thử đã ổn định.
+    \item Hoàn thiện các chức năng Help, Exit và lối vào Gameplay tổng quát; tiếp tục cải thiện khả năng truy cập, xử lý lỗi tài nguyên và hướng dẫn người chơi.
+    \item Thực hiện đánh giá với người dùng mục tiêu, thu thập phản hồi và đo lường tiến độ học tập để xác định liệu các cơ chế câu hỏi, giới hạn thời gian và mở khóa có hỗ trợ mục tiêu học tập hay không.
+    \item Sau khi các nhu cầu ngoại tuyến cốt lõi ổn định, xem xét bổ sung sao lưu hoặc đồng bộ tùy chọn, đồng thời giữ khả năng sử dụng ứng dụng khi không có kết nối mạng.
 \end{enumerate}
 
-Nh?ng hu?ng ph�t tri?n tr�n kh�ng ch? kh?c ph?c c�c h?n ch? hi?n t?i m� c�n m? r?ng ti?m nang ?ng d?ng WordSprint th�nh m?t n?n t?ng h?c t?p da d?ng, linh ho?t v� c� kh? nang m? r?ng quy m� trong tuong lai.
-
-
+\section{Kết luận}
+WordSprint đã hiện thực một ứng dụng desktop có thể vận hành ngoại tuyến, kết hợp giao diện React, lớp tích hợp Qt và dữ liệu SQLite. Sản phẩm hiện đáp ứng các luồng chính trong phạm vi đã triển khai, đồng thời còn những giới hạn rõ ràng về độ phủ nội dung, xác minh điểm, kiểm thử tự động và đánh giá hiệu quả học tập. Việc giải quyết lần lượt các hạn chế này sẽ tạo cơ sở để mở rộng ứng dụng theo hướng đáng tin cậy và hữu ích hơn cho người học.
