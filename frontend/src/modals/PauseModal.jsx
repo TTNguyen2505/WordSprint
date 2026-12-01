@@ -5,6 +5,7 @@ import ReplayIcon from "@/assets/icons/replay.svg?react";
 import AudioSettings from "@/components/composite/AudioSettings";
 import Button from "@/components/primitives/Button";
 import InfoPill from "@/components/primitives/InfoPill";
+import ConfirmModal from "@/modals/ConfirmModal";
 import Modal from "@/components/primitives/Modal";
 import ModalTitle from "@/components/primitives/ModalTitle";
 
@@ -29,6 +30,7 @@ function PauseModal({
     onQuit
 }) {
     const titleId = useId();
+    const [pendingAction, setPendingAction] = useState(null);
     const [settings, setSettings] = useState(() => ({
         musicEnabled: initialMusicEnabled,
         musicVolume: initialMusicVolume,
@@ -57,7 +59,53 @@ function PauseModal({
         action?.();
     };
 
-    const handleResume = withSavedSettings(onResume);
+    const handleResume = () => {
+        setPendingAction(null);
+        withSavedSettings(onResume)();
+    };
+
+    const confirmDialogs = {
+        replay: {
+            title: "RESTART STAGE?",
+            message:
+                "Restart this stage from the beginning? Your current progress and score in this round will be lost.",
+            confirmLabel: "REPLAY",
+            confirmVariant: "primary",
+            confirmIcon: <ReplayIcon className="size-full" />,
+            action: onReplay
+        },
+        quit: {
+            title: "QUIT TO MENU?",
+            message:
+                "Quit to the main menu? Your current progress in this stage will be lost.",
+            confirmLabel: "QUIT TO MENU",
+            confirmVariant: "destructive",
+            confirmIcon: <ExitIcon className="size-full" />,
+            action: onQuit
+        }
+    };
+
+    const activeConfirmation =
+        isOpen && pendingAction ? confirmDialogs[pendingAction] : null;
+
+    if (activeConfirmation) {
+        return (
+            <ConfirmModal
+                isOpen={isOpen}
+                title={activeConfirmation.title}
+                message={activeConfirmation.message}
+                cancelLabel="Cancel"
+                confirmLabel={activeConfirmation.confirmLabel}
+                confirmVariant={activeConfirmation.confirmVariant}
+                confirmIcon={activeConfirmation.confirmIcon}
+                onCancel={() => setPendingAction(null)}
+                onConfirm={() => {
+                    setPendingAction(null);
+                    withSavedSettings(activeConfirmation.action)();
+                }}
+            />
+        );
+    }
 
     return (
         <Modal
@@ -122,7 +170,7 @@ function PauseModal({
                             className="flex-1"
                             leadingIcon={<ReplayIcon className="size-full" />}
                             showTrailingIcon={false}
-                            onClick={withSavedSettings(onReplay)}
+                            onClick={() => setPendingAction("replay")}
                         />
                         <Button
                             label="QUIT TO MENU"
@@ -131,7 +179,7 @@ function PauseModal({
                             className="flex-1"
                             leadingIcon={<ExitIcon className="size-full" />}
                             showTrailingIcon={false}
-                            onClick={withSavedSettings(onQuit)}
+                            onClick={() => setPendingAction("quit")}
                         />
                     </div>
                 </div>

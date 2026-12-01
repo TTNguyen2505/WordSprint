@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import AddIcon from "@/assets/icons/add.svg?react";
 import CloseIcon from "@/assets/icons/close.svg?react";
 import Button from "@/components/primitives/Button";
+import ConfirmModal from "@/modals/ConfirmModal";
 import Modal from "@/components/primitives/Modal";
 import ModalTitle from "@/components/primitives/ModalTitle";
 import ProfileRecord from "@/components/composite/ProfileRecord";
@@ -39,45 +40,17 @@ function SelectProfileModal({ isOpen = true, onClose, onAdd }) {
 
     if (profileToDelete) {
         return (
-            <Modal
+            <ConfirmModal
                 isOpen={isOpen}
-                onClose={cancelDelete}
-                closeOnBackdropClick={!isDeleting}
-                closeOnEscape={!isDeleting}
-                aria-labelledby={titleId}
-                maxWidth="max-w-[620px]"
-                header={<ModalTitle id={titleId}>DELETE PROFILE</ModalTitle>}
-                body={
-                    <div className="text-center">
-                        <p>
-                            Delete {profileToDelete.name}? This permanently
-                            removes the profile and all its stage records.
-                        </p>
-                        {deleteError && <p role="alert">{deleteError}</p>}
-                    </div>
-                }
-                footer={
-                    <div className="flex gap-2xl">
-                        <Button
-                            label="Cancel"
-                            size="default"
-                            variant="secondary"
-                            showLeadingIcon={false}
-                            showTrailingIcon={false}
-                            disabled={isDeleting}
-                            onClick={cancelDelete}
-                        />
-                        <Button
-                            label={isDeleting ? "Deleting..." : "Delete"}
-                            size="default"
-                            variant="destructive"
-                            showLeadingIcon={false}
-                            showTrailingIcon={false}
-                            disabled={isDeleting}
-                            onClick={confirmDelete}
-                        />
-                    </div>
-                }
+                title="DELETE PROFILE"
+                message={`Delete ${profileToDelete.name}? This permanently removes the profile and all its stage records.`}
+                error={deleteError}
+                cancelLabel="Cancel"
+                confirmLabel={isDeleting ? "Deleting..." : "Delete"}
+                confirmVariant="destructive"
+                isConfirming={isDeleting}
+                onCancel={cancelDelete}
+                onConfirm={confirmDelete}
             />
         );
     }
