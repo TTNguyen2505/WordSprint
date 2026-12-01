@@ -2,7 +2,7 @@
 
 WordSprint is a desktop English vocabulary puzzle game. It aims to help learners practice vocabulary, listening, reaction speed, and typing through short, timed challenges.
 
-> **Current status:** The menu, profiles, stage progress, and leaderboards load from SQLite through Qt WebChannel. Stage cards start timed vocabulary puzzles and save results; profile creation and audio settings persist, while profile deletion and some menu screens are not implemented.
+> **Current status:** The menu, profiles, stage progress, and leaderboards load from SQLite through Qt WebChannel. Stage cards start timed vocabulary puzzles and save results; profile creation, deletion, and audio settings persist, while some menu screens are not implemented. To delete a profile and its stage records, switch to another profile first and confirm deletion from the profile list.
 
 ## Product vision
 

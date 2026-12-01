@@ -14,6 +14,7 @@ public:
 
     std::optional<std::vector<User>> getAllUsers();
     std::optional<User> createUser(const std::string &username);
+    bool deleteUser(int userId);
     bool updateAudioSettings(int userId, bool bgmOn, bool sfxOn, int bgmVol, int sfxVol);
 
 private:

@@ -2,7 +2,7 @@
 
 This directory contains WordSprint's React frontend. It can be installed, run, checked, and built independently of the Qt desktop application. The same frontend is also used by the root project, where Qt WebEngine displays it inside the desktop shell.
 
-> **Current status:** The menu, profiles, audio settings, gameplay, and leaderboards use the Qt backend and require the desktop application. Stage results, profile creation, and audio settings persist in SQLite; profile deletion is disabled. Audio questions show an image hint and use embedded pronunciation resources with CEFR-based manual replays.
+> **Current status:** The menu, profiles, audio settings, gameplay, and leaderboards use the Qt backend and require the desktop application. Stage results, profile creation, deletion, and audio settings persist in SQLite. To delete a profile and its stage records, switch to another profile first and confirm deletion from the profile list. Audio questions show an image hint and use embedded pronunciation resources with CEFR-based manual replays.
 
 ## Design system
 

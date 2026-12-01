@@ -382,6 +382,20 @@ QString BridgeController::createProfile(const QString &requestJson) {
             {{QStringLiteral("status"), QStringLiteral("ok")}, {QStringLiteral("user"), userToVariant(*user)}});
 }
 
+QString BridgeController::deleteProfile(const QString &requestJson) {
+    if (!m_userRepository) {
+        return buildErrorResponse(QStringLiteral("User repository is unavailable"));
+    }
+    const int userId = requestPayload(parseJson(requestJson)).value(QStringLiteral("userId")).toInt();
+    if (userId <= 0) {
+        return buildErrorResponse(QStringLiteral("A valid userId is required"));
+    }
+    if (!m_userRepository->deleteUser(userId)) {
+        return buildErrorResponse(QStringLiteral("Could not delete profile"));
+    }
+    return buildResponse({{QStringLiteral("status"), QStringLiteral("ok")}});
+}
+
 QString BridgeController::updateAudio(const QString &requestJson) {
     if (!m_userRepository) {
         return buildErrorResponse(QStringLiteral("User repository is unavailable"));
@@ -413,9 +427,10 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
         return buildErrorResponse(QStringLiteral("A valid stageId or null is required"));
     }
     QVariantList rows;
-    constexpr int limit = 100;
+    constexpr int overallLimit = 10;
+    constexpr int stageLimit = 10;
     if (req.value(QStringLiteral("stageId")).isNull()) {
-        const auto ranks = m_recordRepository->getOverallLeaderboard(limit);
+        const auto ranks = m_recordRepository->getOverallLeaderboard(overallLimit);
         if (!ranks) {
             return buildErrorResponse(QStringLiteral("Could not load overall leaderboard"));
         }
@@ -424,11 +439,11 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
                                     {QStringLiteral("userId"), rank.user_id},
                                     {QStringLiteral("player"), QString::fromStdString(rank.username)},
                                     {QStringLiteral("score"), static_cast<qint64>(rank.total_score)},
-                                    {QStringLiteral("completionTime"), QVariant()}});
+                                    {QStringLiteral("completionTime"), static_cast<qint64>(rank.total_time)}});
         }
     } else {
-        const auto records =
-                m_recordRepository->getStageLeaderboard(req.value(QStringLiteral("stageId")).toInt(), limit);
+        const auto records = m_recordRepository->getStageLeaderboard(
+                req.value(QStringLiteral("stageId")).toInt(), stageLimit);
         if (!records) {
             return buildErrorResponse(QStringLiteral("Could not load stage leaderboard"));
         }

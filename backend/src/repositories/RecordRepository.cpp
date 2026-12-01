@@ -172,21 +172,24 @@ std::optional<std::vector<OverallRankDTO>> RecordRepository::getOverallLeaderboa
     }
 
     QSqlQuery query(database);
-    if (!query.prepare(QStringLiteral(
-                "WITH ranked_records AS ("
-                "    SELECT user_id, stage_id, score, "
-                "           ROW_NUMBER() OVER (PARTITION BY user_id, stage_id "
-                "                              ORDER BY score DESC, completion_time ASC, "
-                "                                       played_at ASC, record_id ASC) AS attempt_rank "
-                "    FROM stage_records"
-                "), best_per_stage AS ("
-                "    SELECT user_id, stage_id, score FROM ranked_records WHERE attempt_rank = 1"
-                ") "
-                "SELECT u.user_id, u.username, SUM(b.score) AS total_score, COUNT(*) AS completed_stages "
-                "FROM best_per_stage b JOIN users u ON u.user_id = b.user_id "
-                "GROUP BY u.user_id, u.username "
-                "ORDER BY total_score DESC, completed_stages DESC, u.username COLLATE NOCASE ASC, u.user_id ASC "
-                "LIMIT ?"))) {
+    if (!query.prepare(
+                QStringLiteral("WITH ranked_records AS ("
+                               "    SELECT user_id, stage_id, score, completion_time, "
+                               "           ROW_NUMBER() OVER (PARTITION BY user_id, stage_id "
+                               "                              ORDER BY score DESC, completion_time ASC, "
+                               "                                       played_at ASC, record_id ASC) AS attempt_rank "
+                               "    FROM stage_records"
+                               "), best_per_stage AS ("
+                               "    SELECT user_id, stage_id, score, completion_time "
+                               "    FROM ranked_records WHERE attempt_rank = 1"
+                               ") "
+                               "SELECT u.user_id, u.username, SUM(b.score) AS total_score, "
+                               "       SUM(b.completion_time) AS total_time, COUNT(*) AS completed_stages "
+                               "FROM best_per_stage b JOIN users u ON u.user_id = b.user_id "
+                               "GROUP BY u.user_id, u.username "
+                               "ORDER BY total_score DESC, total_time ASC, completed_stages DESC, "
+                               "         u.username COLLATE NOCASE ASC, u.user_id ASC "
+                               "LIMIT ?"))) {
         SqliteRepositoryUtils::warnQueryFailure("RecordRepository", "getOverallLeaderboard.prepare", query);
         return std::nullopt;
     }
@@ -201,7 +204,8 @@ std::optional<std::vector<OverallRankDTO>> RecordRepository::getOverallLeaderboa
         rank.user_id = query.value(0).toInt();
         rank.username = query.value(1).toString().toStdString();
         rank.total_score = query.value(2).toLongLong();
-        rank.completed_stages = query.value(3).toInt();
+        rank.total_time = query.value(3).toLongLong();
+        rank.completed_stages = query.value(4).toInt();
         rank.rank = static_cast<int>(ranks.size()) + 1;
         ranks.push_back(std::move(rank));
     }
