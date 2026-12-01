@@ -50,6 +50,21 @@ function Application() {
         setModal(null);
     };
 
+    const playDefaultStage = () => {
+        const stages = activeProfile.stages;
+        const availableStage = stages.find(
+            (stage) => stage.status === "available"
+        );
+        const finalStage =
+            stages.length > 0 &&
+            stages.every((stage) => stage.status === "solved")
+                ? stages[stages.length - 1]
+                : null;
+
+        const stageToPlay = availableStage ?? finalStage;
+        if (stageToPlay) startStage(stageToPlay);
+    };
+
     const quitStage = () => {
         setSelectedStage(null);
         setStageResult(null);
@@ -176,7 +191,7 @@ function Application() {
                 stages={activeProfile.stages}
                 onSwitchProfile={() => setModal("profiles")}
                 onLeaderboard={() => setModal("leaderboard")}
-                onPlay={() => unavailable("Gameplay")}
+                onPlay={playDefaultStage}
                 onHelp={() => setModal("help")}
                 onSettings={() => setModal("settings")}
                 onExit={() => unavailable("Exit game")}

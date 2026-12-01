@@ -1,4 +1,12 @@
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+const mergeModalTitleClasses = extendTailwindMerge({
+    extend: {
+        classGroups: {
+            "font-size": ["text-heading-xl"]
+        }
+    }
+});
 
 function ModalTitle({ title = "TITLE", children, as = "h2", id, className }) {
     const Content = children ?? title;
@@ -7,7 +15,7 @@ function ModalTitle({ title = "TITLE", children, as = "h2", id, className }) {
     return (
         <Tag
             id={id}
-            className={twMerge(
+            className={mergeModalTitleClasses(
                 "text-heading-xl w-full text-center text-content-primary",
                 className
             )}
