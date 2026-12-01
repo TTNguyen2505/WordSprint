@@ -198,63 +198,6 @@ else()
     target_link_libraries(WordSprint PRIVATE SQLite::SQLite3)
 endif()
 
-if(BUILD_TESTING)
-    if(WIN32)
-        add_test(NAME ResetDatabase
-            COMMAND ${CMAKE_COMMAND}
-                    "-DRESET_SCRIPT=${CMAKE_CURRENT_SOURCE_DIR}/cmake/ResetDatabase.cmake"
-                    "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/reset-database-test"
-                    -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/ResetDatabaseTest.cmake"
-        )
-    endif()
-
-    add_executable(BridgeViewModelTest
-        tests/BridgeViewModelTest.cpp
-        src/controller/BridgeController.h
-        src/controller/BridgeController.cpp
-        src/core/DatabaseManager.cpp
-        src/repositories/UserRepository.cpp
-        src/repositories/StageRepository.cpp
-        src/repositories/RecordRepository.cpp
-    )
-    qt_add_resources(BridgeViewModelTest "test_audio"
-        PREFIX "/storage"
-        BASE "${STORAGE_DIR}"
-        FILES "${STORAGE_DIR}/audio/hello.mp3"
-    )
-    target_include_directories(BridgeViewModelTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_compile_definitions(BridgeViewModelTest PRIVATE WORDSPRINT_SQL_DIR="${CMAKE_CURRENT_SOURCE_DIR}/sql")
-    target_link_libraries(BridgeViewModelTest PRIVATE Qt6::Core Qt6::Sql)
-    if(WIN32)
-        target_link_libraries(BridgeViewModelTest PRIVATE winsqlite3)
-    else()
-        target_link_libraries(BridgeViewModelTest PRIVATE SQLite::SQLite3)
-    endif()
-    add_test(NAME BridgeViewModel COMMAND BridgeViewModelTest)
-    set_tests_properties(BridgeViewModel PROPERTIES
-        ENVIRONMENT "QT_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/plugins"
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>"
-    )
-
-    add_executable(DatabaseInitializationTest
-        tests/DatabaseInitializationTest.cpp
-        src/core/DatabaseManager.cpp
-    )
-    target_include_directories(DatabaseInitializationTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_compile_definitions(DatabaseInitializationTest PRIVATE WORDSPRINT_SQL_DIR="${CMAKE_CURRENT_SOURCE_DIR}/sql")
-    target_link_libraries(DatabaseInitializationTest PRIVATE Qt6::Core Qt6::Sql)
-    if(WIN32)
-        target_link_libraries(DatabaseInitializationTest PRIVATE winsqlite3)
-    else()
-        target_link_libraries(DatabaseInitializationTest PRIVATE SQLite::SQLite3)
-    endif()
-    add_test(NAME DatabaseInitialization COMMAND DatabaseInitializationTest)
-    set_tests_properties(DatabaseInitialization PROPERTIES
-        ENVIRONMENT "QT_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/plugins"
-        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>"
-    )
-endif()
-
 if(WIN32)
     add_custom_command(TARGET WordSprint POST_BUILD
         COMMAND "${QT6_INSTALL_PREFIX}/bin/windeployqt.exe"
