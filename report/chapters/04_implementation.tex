@@ -20,7 +20,7 @@ Dự án WordSprint được phát triển trên hệ điều hành Windows x64 
     \item Tailwind CSS 4: cho việc tạo kiểu UI.
 \end{itemize}
 
-\subsection{Cấu hình CMake (tập tin \texttt{CMakeLists.txt})}
+\subsection{Cấu hình CMake (tập tin CMakeLists.txt)}
 \label{subsec:cmake}
 \begin{lstlisting}[caption={CMakeLists.txt tại gốc dự án}, label={lst:cmake_root}]
 cmake_minimum_required(VERSION 3.22)
@@ -36,13 +36,13 @@ endif()
 
 add_subdirectory(backend)
 \end{lstlisting}
-Trong file này, CMake tự động thêm đường dẫn Qt khi tồn tại, sau đó đưa thư mục \code{backend} vào quá trình biên dịch.
+Trong file này, CMake tự động thêm đường dẫn Qt khi tồn tại, sau đó đưa thư mục backend vào quá trình biên dịch.
 
 \subsection{Xây dựng backend}
 \label{subsec:backend_build}
 \begin{enumerate}
     \item Mở "Developer PowerShell for VS 2022".
-    \item Kiểm tra công cụ: \code{cl /Bv}, \code{cmake --version}.
+    \item Kiểm tra công cụ: cl /Bv, cmake --version.
     \item Tạo thư mục build và chạy CMake:
     \begin{lstlisting}[caption={Câu lệnh build backend}, label={lst:backend_build}]
 mkdir build
@@ -50,16 +50,16 @@ cd build
 cmake -S .. -B . -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:/Qt/6.11.3/msvc2022_64"
 cmake --build . --config Release
 \end{lstlisting}
-    \item Sau khi biên dịch, tệp thực thi \code{WordSprint.exe} nằm trong \code{build/backend/Release}.
+    \item Sau khi biên dịch, tệp thực thi WordSprint.exe nằm trong build/backend/Release.
 \end{enumerate}
 
 \subsection{Xây dựng frontend}
 \label{subsec:frontend_build}
 \begin{enumerate}
-    \item Mở một cửa sổ PowerShell trong thư mục \code{frontend}.
+    \item Mở một cửa sổ PowerShell trong thư mục frontend.
     \item Cài đặt các phụ thuộc:
     \begin{lstlisting}[caption={Cài đặt phụ thuộc frontend}, label={lst:frontend_deps}]
-pm install -g pnpm   # nếu chưa có
+pm install -g pnpm   # if not already installed
 pnpm install --frozen-lockfile
 \end{lstlisting}
     \item Chạy máy chủ phát triển (dev):
@@ -70,7 +70,7 @@ pnpm dev
     \begin{lstlisting}[caption={Build frontend}, label={lst:frontend_build}]
 pnpm build
 \end{lstlisting}
-    \item Sau khi build, các file tĩnh được đặt trong \code{frontend/dist} và được Qt WebEngine tải khi chạy chế độ Release.
+    \item Sau khi build, các file tĩnh được đặt trong frontend/dist và được Qt WebEngine tải khi chạy chế độ Release.
 \end{enumerate}
 
 \subsection{Khởi chạy hệ thống}
@@ -80,7 +80,7 @@ pnpm build
     \begin{lstlisting}[caption={Chạy ứng dụng trong debug}, label={lst:run_debug}]
 build\backend\Release\WordSprint.exe --debug
 \end{lstlisting}
-    \item Hoặc chạy bản release, sẽ tải tài nguyên tĩnh từ \code{frontend/dist}:
+    \item Hoặc chạy bản release, sẽ tải tài nguyên tĩnh từ frontend/dist:
     \begin{lstlisting}[caption={Chạy bản release}, label={lst:run_release}]
 build\backend\Release\WordSprint.exe
 \end{lstlisting}
@@ -97,7 +97,7 @@ Dưới đây là các đoạn mã tiêu biểu mô tả cách triển khai các
 \label{subsec:qt_init}
 \begin{lstlisting}[caption={main.cpp – khởi tạo Qt và WebEngineView}, label={lst:main_cpp}]
 int main(int argc, char *argv[]) {
-    // Đặt flag Chromium để bật GPU
+    // Enable GPU rendering in Chromium.
     qputenv("QTWEBENGINE_CHROMIUM_FLAGS",
             "--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy");
 
@@ -108,7 +108,7 @@ int main(int argc, char *argv[]) {
     app.setApplicationName("WordSprint");
     app.setOrganizationName("WordSprint");
 
-    // Phân tích các tùy chọn dòng lệnh (debug / url)
+    // Parse command-line options (debug / URL).
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();
@@ -124,7 +124,7 @@ int main(int argc, char *argv[]) {
         const QString devUrl = qEnvironmentVariable("VITE_DEV_SERVER_URL", "http://localhost:5173");
         initialUrl = QUrl(devUrl);
     } else {
-        // Tải file tĩnh đã build
+        // Load the built static files.
         const QString distPath = QCoreApplication::applicationDirPath() + "/../frontend/dist/index.html";
         initialUrl = QUrl::fromLocalFile(QFileInfo(distPath).canonicalFilePath());
     }
@@ -136,7 +136,7 @@ int main(int argc, char *argv[]) {
     return app.exec();
 }
 \end{lstlisting}
-Đoạn mã trên quyết định URL nguồn (dev server hoặc tĩnh) và khởi tạo \code{QQmlApplicationEngine} để nhúng giao diện React.
+Đoạn mã trên quyết định URL nguồn (dev server hoặc tĩnh) và khởi tạo QQmlApplicationEngine để nhúng giao diện React.
 
 \subsection{Main.qml – cửa sổ Qt WebEngineView}
 \label{subsec:main_qml}
@@ -167,52 +167,54 @@ WebEngineView chịu trách nhiệm hiển thị toàn bộ SPA React.
 \label{subsec:frontend_bridge}
 Trong React, khi người dùng khởi động trò chơi, một thông điệp JSON được gửi qua WebChannel. Đoạn mã mẫu minh họa cách gọi hàm C++:
 \begin{lstlisting}[caption={Gửi lệnh startGame tới backend}, label={lst:frontend_js}]
-// frontend/src/App.jsx (đoạn thu gọn)
+// frontend/src/App.jsx (abridged excerpt)
 function startGame() {
     const payload = { action: "startGame" };
     window.qt?.webChannel?.objects?.backend?.processMessage(JSON.stringify(payload));
 }
 \end{lstlisting}
-Backend nhận thông điệp và thực hiện \code{GameEngine::startGame()} (được đăng ký trong C++ – không có trong ví dụ hiện tại nhưng logic tương tự). Các phản hồi được trả về dưới dạng JSON và cập nhật UI thông qua state React.
+Backend nhận thông điệp và thực hiện GameEngine::startGame() (được đăng ký trong C++ – không có trong ví dụ hiện tại nhưng logic tương tự). Các phản hồi được trả về dưới dạng JSON và cập nhật UI thông qua state React.
 
 % -------------------------------------------------
 % Kiểm thử chức năng và biên
 % -------------------------------------------------
 \section{Kiểm thử chức năng và biên}
 \label{sec:testing}
-Kiểm thử được thực hiện theo hai cấp: unit test cho backend (có thể dùng \code{Qt Test}) và end‑to‑end test cho frontend (công cụ \code{Playwright} hoặc \code{Cypress}).
+Kiểm thử được thực hiện theo hai cấp: unit test cho backend (có thể dùng Qt Test) và end‑to‑end test cho frontend (công cụ Playwright hoặc Cypress).
 
 \subsection{Kịch bản kiểm thử chức năng}
 \label{subsec:test_cases}
 \begin{itemize}
     \item TC01 – Khởi động ứng dụng:\\
-    Kiểm tra \code{WordSprint.exe} chạy, WebEngineView tải URL đúng (dev hoặc tĩnh).
-    \item TC02 – Bắt đầu trò chơi: Người dùng nhấn nút "Start", frontend gửi \code{startGame}. Backend trả về puzzle đầu tiên và thời gian giới hạn.
-    \item TC03 – Kiểm tra đáp án đúng: Nhập đáp án đúng, backend trả về \code{correct=true} và cập nhật điểm theo \eqref{eq:score}.
-    \item TC04 – Kiểm tra đáp án sai: Nhập đáp án sai, backend trả về \code{correct=false}, điểm không thay đổi, thời gian giảm.
-    \item TC05 – Hết thời gian: Khi đồng hồ đếm ngược tới 0, backend gửi \code{gameOver} và lưu hồ sơ.
-    \item TC06 – Lưu và tải hồ sơ: Kiểm tra việc ghi/đọc file JSON trong \code{data/profiles}.
-    \item TC07 – Xây dựng release: Chạy bản release, xác nhận frontend được tải từ \code{frontend/dist}.
+    Kiểm tra WordSprint.exe chạy, WebEngineView tải URL đúng (dev hoặc tĩnh).
+    \item TC02 – Bắt đầu trò chơi: Người dùng nhấn nút "Start", frontend gửi startGame. Backend trả về puzzle đầu tiên và thời gian giới hạn.
+    \item TC03 – Kiểm tra đáp án đúng: Nhập đáp án đúng, backend trả về correct=true và cập nhật điểm theo \eqref{eq:score}.
+    \item TC04 – Kiểm tra đáp án sai: Nhập đáp án sai, backend trả về correct=false, điểm không thay đổi, thời gian giảm.
+    \item TC05 – Hết thời gian: Khi đồng hồ đếm ngược tới 0, backend gửi gameOver và lưu hồ sơ.
+    \item TC06 – Lưu và tải hồ sơ: Kiểm tra việc ghi/đọc file JSON trong data/profiles.
+    \item TC07 – Xây dựng release: Chạy bản release, xác nhận frontend được tải từ frontend/dist.
 \end{itemize}
 
 \subsection{Kết quả kiểm thử thực tế}
 \label{subsec:test_results}
-\begin{table}[h!]
-\centering
+\begin{xltabular}{\textwidth}{|L{4.5cm}|C{3.0cm}|Y|}
 \caption{Bảng tổng hợp kết quả kiểm thử}
 \label{tab:test_results}
-\begin{tabularx}{\textwidth}{|L{4.5cm}|C{3.0cm}|Y|}
+\\
 \hline
 \thcell{Kịch bản} & \thcell{Kết quả} & \thcell{Ghi chú} \\ \hline
+\endfirsthead
+\hline
+\thcell{Kịch bản} & \thcell{Kết quả} & \thcell{Ghi chú} \\ \hline
+\endhead
 TC01 – Khởi động & Thành công & URL đúng (dev) \\ \hline
 TC02 – Bắt đầu trò chơi & Thành công & Puzzle nhận được qua WebChannel \\ \hline
 TC03 – Đáp án đúng & Thành công & Điểm tăng, thời gian giảm \eqref{eq:score} \\ \hline
 TC04 – Đáp án sai & Thành công & Không tăng điểm, thông báo lỗi \\ \hline
-TC05 – Hết thời gian & Thành công & Gửi \code{gameOver}, lưu hồ sơ JSON \\ \hline
+TC05 – Hết thời gian & Thành công & Gửi gameOver, lưu hồ sơ JSON \\ \hline
 TC06 – Lưu/ tải hồ sơ & Thành công & File JSON hợp lệ, không lỗi parse \\ \hline
 TC07 – Release build & Thành công & Frontend tĩnh được hiển thị \\ \hline
-\end{tabularx}
-\end{table}
+\end{xltabular}
 Tất cả các kịch bản đều vượt qua, chứng minh tính ổn định của kiến trúc kết nối WebChannel và quá trình biên dịch.
 
 % -------------------------------------------------

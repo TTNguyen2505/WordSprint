@@ -30,6 +30,7 @@ public slots:
 
     Q_INVOKABLE QString getProfiles(const QString &requestJson);
     Q_INVOKABLE QString createProfile(const QString &requestJson);
+    Q_INVOKABLE QString deleteProfile(const QString &requestJson);
     Q_INVOKABLE QString updateAudio(const QString &requestJson);
     Q_INVOKABLE QString getLeaderboard(const QString &requestJson);
 

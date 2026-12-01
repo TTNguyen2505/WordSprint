@@ -119,8 +119,9 @@ function LeaderboardModal({ isOpen = true, onClose }) {
                         )}
                     </div>
                     <p className="text-body-sm text-content-muted">
-                        Top 100 records. Overall scores do not include play
-                        time.
+                        {activeTab === "overall"
+                            ? "Top 10 records. Overall ranks use total score, then total play time."
+                            : "Top 10 records for this stage."}
                     </p>
                 </div>
             }

@@ -52,6 +52,62 @@ test("session exposes failures without updating saved audio", async () => {
     assert.equal(failed.getState().error, "Unavailable");
 });
 
+test("deleting an inactive profile updates the session only after success", async () => {
+    let rejectDeletion = true;
+    const calls = [];
+    const store = createAppSessionStore({
+        getProfiles: async () => ({
+            profiles: [
+                { id: 1, name: "One" },
+                { id: 2, name: "Two" }
+            ]
+        }),
+        deleteProfile: async (id) => {
+            calls.push(id);
+            if (rejectDeletion) throw new Error("Delete failed");
+        }
+    });
+    await store.getState().loadProfiles();
+    await assert.rejects(store.getState().deleteProfile(1), /Switch profiles/);
+    await assert.rejects(store.getState().deleteProfile(99), /not found/);
+    assert.deepEqual(calls, []);
+    await assert.rejects(store.getState().deleteProfile(2), /Delete failed/);
+    assert.equal(store.getState().profiles.length, 2);
+    rejectDeletion = false;
+    await store.getState().deleteProfile(2);
+    assert.deepEqual(store.getState().profiles, [{ id: 1, name: "One" }]);
+    assert.equal(store.getState().activeId, 1);
+    assert.deepEqual(calls, [2, 2]);
+});
+
+test("a profile refresh started during deletion cannot restore the deleted profile", async () => {
+    const profiles = [{ id: 1 }, { id: 2 }];
+    let finishDelete;
+    let finishRefresh;
+    const store = createAppSessionStore({
+        getProfiles: () =>
+            new Promise((resolve) => {
+                finishRefresh = resolve;
+            }),
+        deleteProfile: () =>
+            new Promise((resolve) => {
+                finishDelete = resolve;
+            })
+    });
+    const initialLoad = store.getState().loadProfiles();
+    await Promise.resolve();
+    finishRefresh({ profiles });
+    await initialLoad;
+    const deletion = store.getState().deleteProfile(2);
+    const refresh = store.getState().loadProfiles();
+    await Promise.resolve();
+    finishDelete();
+    await deletion;
+    finishRefresh({ profiles });
+    await refresh;
+    assert.deepEqual(store.getState().profiles, [{ id: 1 }]);
+});
+
 test("leaderboard ignores stale responses and exposes errors", async () => {
     const pending = new Map();
     const store = createLeaderboardViewModel(

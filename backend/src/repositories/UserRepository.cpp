@@ -77,6 +77,34 @@ std::optional<User> UserRepository::createUser(const std::string &username) {
     return SqliteRepositoryUtils::mapUser(selectQuery);
 }
 
+bool UserRepository::deleteUser(int userId) {
+    if (userId <= 0) {
+        qWarning() << "UserRepository::deleteUser received an invalid user id.";
+        return false;
+    }
+
+    const QSqlDatabase database = m_databaseManager.connection();
+    if (!SqliteRepositoryUtils::databaseAvailable(database, "UserRepository", "deleteUser")) {
+        return false;
+    }
+
+    QSqlQuery query(database);
+    if (!query.prepare(QStringLiteral("DELETE FROM users WHERE user_id = ?"))) {
+        SqliteRepositoryUtils::warnQueryFailure("UserRepository", "deleteUser.prepare", query);
+        return false;
+    }
+    query.addBindValue(userId);
+    if (!query.exec()) {
+        SqliteRepositoryUtils::warnQueryFailure("UserRepository", "deleteUser", query);
+        return false;
+    }
+    if (query.numRowsAffected() == 0) {
+        qWarning() << "UserRepository::deleteUser found no user with id" << userId;
+        return false;
+    }
+    return true;
+}
+
 bool UserRepository::updateAudioSettings(int userId, bool bgmOn, bool sfxOn, int bgmVol, int sfxVol) {
     if (userId <= 0 || bgmVol < 0 || bgmVol > 100 || sfxVol < 0 || sfxVol > 100) {
         qWarning() << "UserRepository::updateAudioSettings received invalid user or volume values.";

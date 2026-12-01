@@ -39,6 +39,7 @@ namespace {
     constexpr int sampleA1BestScore = 86;
     constexpr int sampleA1BestTime = 38;
     constexpr int sampleA2BestScore = 111;
+    constexpr int sampleA2BestTime = 42;
     constexpr int sampleB1BestScore = 145;
     constexpr int sampleSolvedCount = 2;
     constexpr int completionTime = 1;
@@ -290,9 +291,60 @@ int main(int argc, char **argv) {
                     rankings[0].toObject().value("completionTime").toInt() == tieBreakTime,
             "Stage rankings are incorrect");
     const QJsonObject overall = parse(bridge.getLeaderboard(request({{"stageId", QJsonValue::Null}})));
-    require(overall.value("status") == "ok" &&
-                    overall.value("records").toArray()[0].toObject().value("completionTime").isNull(),
+    const QJsonArray overallRecords = overall.value("records").toArray();
+    require(overall.value("status") == "ok" && overallRecords.size() >= seededUserCount,
             "Overall leaderboard is incorrect");
+    bool foundSampleOverall = false;
+    for (const QJsonValue &value: overallRecords) {
+        const QJsonObject row = value.toObject();
+        if (row.value("userId").toInt() == sampleUserId) {
+            foundSampleOverall = true;
+            require(row.value("completionTime").toInt() == sampleA1BestTime + sampleA2BestTime + 57 + completionTime,
+                    "Overall leaderboard total time is incorrect");
+        }
+    }
+    require(foundSampleOverall, "Sample user is missing from the overall leaderboard");
+    const auto fastTieUser = users.createUser("Fast tie");
+    const auto slowTieUser = users.createUser("Slow tie");
+    require(fastTieUser.has_value() && slowTieUser.has_value(), "Could not create leaderboard tie users");
+    constexpr int tiedScore = 100;
+    constexpr int fastTieTime = 10;
+    constexpr int slowTieTime = 25;
+    require(records.insertRecord(fastTieUser->user_id, a1StageId, tiedScore, fastTieTime).has_value() &&
+                    records.insertRecord(slowTieUser->user_id, a1StageId, tiedScore, slowTieTime).has_value(),
+            "Could not insert overall tie records");
+    const QJsonArray tiedOverallRecords =
+            parse(bridge.getLeaderboard(request({{"stageId", QJsonValue::Null}}))).value("records").toArray();
+    int fastTieRank = 0;
+    int slowTieRank = 0;
+    for (const QJsonValue &value: tiedOverallRecords) {
+        const QJsonObject row = value.toObject();
+        if (row.value("userId").toInt() == fastTieUser->user_id) {
+            fastTieRank = row.value("rank").toInt();
+            require(row.value("completionTime").toInt() == fastTieTime, "Fast tie user's overall time is incorrect");
+        } else if (row.value("userId").toInt() == slowTieUser->user_id) {
+            slowTieRank = row.value("rank").toInt();
+            require(row.value("completionTime").toInt() == slowTieTime, "Slow tie user's overall time is incorrect");
+        }
+    }
+    require(fastTieRank > 0 && slowTieRank > fastTieRank,
+            "Equal-score overall rankings must favor the lower total time");
+    for (int i = 0; i < 11; ++i) {
+        const auto stageUser = users.createUser("Stage limit " + std::to_string(i));
+        require(stageUser.has_value(), "Could not create stage leaderboard test user");
+        require(records.insertRecord(stageUser->user_id, a1StageId, tiedScore, fastTieTime).has_value(),
+                "Could not insert stage leaderboard test record");
+    }
+    const QJsonArray stageLimitRecords =
+            parse(bridge.getLeaderboard(request({{"stageId", a1StageId}}))).value("records").toArray();
+    require(stageLimitRecords.size() == 10 &&
+                    stageLimitRecords[stageLimitRecords.size() - 1].toObject().value("rank").toInt() == 10,
+            "Stage leaderboard must return the top 10 records");
+    const QJsonArray overallLimitRecords =
+            parse(bridge.getLeaderboard(request({{"stageId", QJsonValue::Null}}))).value("records").toArray();
+    require(overallLimitRecords.size() == 10 &&
+                    overallLimitRecords[overallLimitRecords.size() - 1].toObject().value("rank").toInt() == 10,
+            "Overall leaderboard must return the top 10 records");
     require(parse(bridge.getLeaderboard("{}")).value("status") == "error", "Invalid leaderboard accepted");
     require(parse(bridge.createProfile("{\"name\":\"New_user\"}")).value("status") == "ok", "Creation failed");
     require(parse(bridge.createProfile("{\"name\":\"New_user\"}")).value("status") == "error",
@@ -307,9 +359,41 @@ int main(int argc, char **argv) {
     const QJsonObject updated = parse(bridge.getProfiles("{}")).value("profiles").toArray()[0].toObject();
     require(!updated.value("musicEnabled").toBool() && updated.value("musicVolume").toInt() == musicVolume,
             "Audio settings did not persist");
+    const int deletedUserId = fastTieUser->user_id;
+    require(parse(bridge.deleteProfile("{}")).value("status") == "error", "Invalid profile deletion accepted");
+    require(parse(bridge.deleteProfile(request({{"userId", deletedUserId}}))).value("status") == "ok",
+            "Profile deletion failed");
+    require(parse(bridge.deleteProfile(request({{"userId", deletedUserId}}))).value("status") == "error",
+            "Deleting a missing profile succeeded");
+    QSqlQuery deletedRecords(db.connection());
+    require(deletedRecords.prepare(QStringLiteral("SELECT COUNT(*) FROM stage_records WHERE user_id = ?")),
+            "Could not prepare deleted records query");
+    deletedRecords.addBindValue(deletedUserId);
+    require(deletedRecords.exec() && deletedRecords.next() && deletedRecords.value(0).toInt() == 0,
+            "Deleting a profile did not delete its stage records");
+    const auto remainingRecords = records.getStageLeaderboard(a1StageId, 100);
+    require(remainingRecords.has_value() &&
+                    std::none_of(remainingRecords->begin(), remainingRecords->end(),
+                                 [deletedUserId](const StageRecordDTO &row) {
+                                     return row.record.user_id == deletedUserId;
+                                 }) &&
+                    std::any_of(remainingRecords->begin(), remainingRecords->end(),
+                                [&slowTieUser](const StageRecordDTO &row) {
+                                    return row.record.user_id == slowTieUser->user_id;
+                                }),
+            "Profile deletion did not update the leaderboard correctly");
+    const auto remainingUsers = users.getAllUsers();
+    require(remainingUsers.has_value() &&
+                    std::none_of(remainingUsers->begin(), remainingUsers->end(),
+                                 [deletedUserId](const User &user) { return user.user_id == deletedUserId; }) &&
+                    std::any_of(remainingUsers->begin(), remainingUsers->end(),
+                                [&slowTieUser](const User &user) { return user.user_id == slowTieUser->user_id; }),
+            "Profile deletion did not preserve the other users");
     db.closeDatabase();
     require(parse(bridge.getProfiles("{}")).value("status") == "error", "Database failure was hidden");
     require(parse(bridge.getLeaderboard(request({{"stageId", QJsonValue::Null}}))).value("status") == "error",
             "Leaderboard failure was hidden");
+    require(parse(bridge.deleteProfile(request({{"userId", slowTieUser->user_id}}))).value("status") == "error",
+            "Profile deletion database failure was hidden");
     return 0;
 }

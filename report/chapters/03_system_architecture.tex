@@ -2,189 +2,186 @@
 % @file 03_system_architecture.tex
 % @brief System architecture chapter for WordSprint report.
 
-\chapter{Cài đặt chi tiết và Kỹ thuật lập trình hướng đối tượng C++}
+\chapter{Kiến trúc hệ thống}
 \label{chap:system_architecture}
 
-\section{Môi trường phát triển và tổ chức cấu trúc dự án}
+\section{Môi trường phát triển và tổ chức dự án}
 \label{sec:environment_and_structure}
 
-\subsection{Công cụ và môi trường phát triển}
+\subsection{Công nghệ sử dụng}
 \label{subsec:tools_and_environment}
-Ứng dụng WordSprint được xây dựng theo mô hình ứng dụng máy tính để bàn lai, kết hợp lớp vỏ điều khiển viết bằng ngôn ngữ C++ trên nền tảng Qt 6 với giao diện web hiện đại phát triển bằng React và Vite. Toàn bộ các công cụ, trình biên dịch và thư viện được sử dụng trong quá trình phát triển và đóng gói dự án được tổng hợp trong Bảng~\ref{tab:tools_and_libraries}.
+WordSprint là ứng dụng desktop lai: Qt/C++ cung cấp tiến trình ứng dụng và truy cập dữ liệu cục bộ, trong khi giao diện được xây dựng như một ứng dụng React chạy trong Qt WebEngine. Bảng~\ref{tab:tools_and_libraries} tổng hợp các công nghệ chính theo cấu hình hiện tại của dự án.
 
-\begin{table}[h!]
-\centering
-\caption{Danh mục công cụ và thư viện sử dụng trong dự án WordSprint}
+\begin{xltabular}{\textwidth}{|L{3.4cm}|L{3.7cm}|Y|}
+\caption{Công nghệ và vai trò trong dự án WordSprint}
 \label{tab:tools_and_libraries}
-\begin{tabularx}{\textwidth}{|L{3.5cm}|L{3.5cm}|Y|}
+\\
 \hline
-\thcell{Thành phần} & \thcell{Công nghệ / Phiên bản} & \thcell{Vai trò trong dự án WordSprint} \\ \hline
-Ngôn ngữ lập trình lõi & C++17 & Khởi tạo ứng dụng máy tính, quản lý tùy chọn vận hành và xây dựng tầng ánh xạ dữ liệu hướng đối tượng \\ \hline
-Khung phát triển ứng dụng & Qt 6 (Core, Quick, WebEngine, WebChannel, Sql) & Thiết lập cửa sổ Qt Quick bằng QML, nhúng trình duyệt Qt WebEngine, mở kênh giao tiếp và kết nối cơ sở dữ liệu \\ \hline
-Hệ quản trị cơ sở dữ liệu & SQLite 3 & Lưu trữ cục bộ hồ sơ người chơi, cấu hình âm thanh, kho từ vựng CEFR, tiến độ vượt màn và bảng xếp hạng \\ \hline
-Công cụ quản lý biên dịch & CMake & Cấu hình quá trình biên dịch mã nguồn C++, liên kết các mô-đun Qt và điều phối đóng gói tài nguyên giao diện \\ \hline
-Công nghệ giao diện & Vite, React, JavaScript & Xây dựng giao diện Neo-brutalism, vận hành vòng lặp giải đố, đồng hồ đếm ngược và phát tài nguyên âm thanh, hình ảnh \\ \hline
-Hệ thống soạn thảo báo cáo & XeLaTeX & Biên dịch độc lập mã nguồn tài liệu báo cáo học thuật sang tệp PDF hoàn chỉnh \\ \hline
-\end{tabularx}
-\end{table}
+\thcell{Thành phần} & \thcell{Công nghệ} & \thcell{Vai trò trong dự án} \\ \hline
+\endfirsthead
+\hline
+\thcell{Thành phần} & \thcell{Công nghệ} & \thcell{Vai trò trong dự án} \\ \hline
+\endhead
+Ngôn ngữ backend & C++20 & Khởi tạo ứng dụng, truy vấn dữ liệu, xử lý yêu cầu từ giao diện và ghi kết quả chơi \\ \hline
+Khung ứng dụng desktop & Qt 6 (Core, Gui, Qml, Quick, WebChannel, Sql) & Quản lý vòng đời ứng dụng, cửa sổ QML, kênh giao tiếp và kết nối cơ sở dữ liệu \\ \hline
+Hiển thị giao diện web & Qt WebEngine & Hiển thị ứng dụng React bên trong cửa sổ desktop \\ \hline
+Frontend & React 19, JavaScript, Vite, Tailwind CSS 4, Zustand & Tổ chức giao diện, trạng thái ứng dụng và logic tương tác/gameplay phía người dùng \\ \hline
+Cơ sở dữ liệu & SQLite 3 & Lưu hồ sơ, cấu hình, màn chơi, từ vựng và lịch sử kết quả trên máy người dùng \\ \hline
+Hệ thống build & CMake và pnpm & Biên dịch ứng dụng Qt/C++; cài đặt công cụ frontend và tạo gói giao diện tĩnh \\ \hline
+Tài liệu báo cáo & XeLaTeX và BibTeX & Biên dịch mã nguồn LaTeX trong thư mục report thành tài liệu PDF \\ \hline
+\end{xltabular}
 
-\subsection{Tổ chức cấu trúc thư mục mã nguồn WordSprint}
+\subsection{Tổ chức mã nguồn}
 \label{subsec:project_structure}
-Để đảm bảo tính mô-đun hóa và phân tách rạch ròi giữa phần vỏ ứng dụng máy tính, giao diện người dùng và tài liệu báo cáo học thuật, cây thư mục của dự án WordSprint được tổ chức thành các khu vực chức năng độc lập. Sơ đồ phân cấp các thư mục chính của dự án được bố trí như sau:
+Các khu vực mã nguồn chính được tổ chức theo trách nhiệm như sau:
 
-\begin{lstlisting}[caption={Cấu trúc thư mục tổ chức mã nguồn dự án WordSprint}, label={lst:project_structure}]
+\begin{lstlisting}[caption={Cấu trúc các thành phần chính của WordSprint}, label={lst:project_structure}]
 WordSprint/
-|-- .github/                # Thiết lập cộng tác và quy trình kiểm tra trên GitHub
-|-- backend/
-|   |-- qml/                 # Cửa sổ Qt Quick và vùng hiển thị giao diện web
-|   \-- src/                 # Mã nguồn C++ khởi tạo ứng dụng và xử lý dữ liệu
-|-- frontend/
-|   |-- public/              # Tài nguyên tĩnh phục vụ ứng dụng web
+|-- backend/                  # Qt desktop application
 |   |-- src/
-|   |   |-- assets/          # Hình ảnh, phông chữ và biểu tượng giao diện
-|   |   \-- components/      # Các thành phần giao diện React tái sử dụng
-|   \-- dist/                # Kết quả đóng gói giao diện web sinh tự động
-|-- report/
-|   |-- assets/              # Hình ảnh, bảng biểu và nhận diện đồ họa của báo cáo
-|   |-- backmatter/          # Tài liệu tham khảo và phụ lục
-|   |-- chapters/            # Nội dung chi tiết các chương
-|   |-- config/              # Thiết lập định dạng LaTeX và thông tin báo cáo
-|   \-- frontmatter/         # Trang bìa, lời nói đầu và mục lục
-\-- build/                   # Sản phẩm biên dịch CMake và Qt sinh tự động
+|   |   |-- controller/       # BridgeController API
+|   |   |-- core/             # Application and database setup
+|   |   |-- models/           # Domain data and DTOs
+|   |   |-- repositories/     # SQLite data access
+|   |   \-- Main.qml          # Qt Quick window and WebEngineView
+|   |-- sql/                  # Schema and seed data
+|   \-- tests/                # Backend tests
+|-- frontend/
+|   |-- src/
+|   |   |-- components/       # Reusable React components
+|   |   |-- screens/          # Application screens
+|   |   |-- services/         # Qt WebChannel integration
+|   |   |-- stores/           # Application state
+|   |   \-- viewModels/       # UI and gameplay logic
+|   \-- public/               # Static frontend assets
+|-- storage/                  # Embedded image and audio assets
+|-- report/                   # LaTeX report sources
+\-- CMakeLists.txt            # Root build configuration
 \end{lstlisting}
 
-Vai trò của từng khu vực thư mục trong dự án được phân định cụ thể như sau:
+Mã nguồn backend được chia thành bộ điều khiển, lớp khởi tạo, các kiểu dữ liệu miền và các repository. Frontend là ứng dụng React độc lập có thể được build bằng Vite; khi chạy trong desktop, nó sử dụng Qt WebChannel để gọi các phương thức backend. Dữ liệu ảnh và âm thanh trong storage cùng bản build frontend được CMake đưa vào tài nguyên Qt. Thư mục build chứa sản phẩm và tệp trung gian được sinh tự động, không phải mã nguồn kiến trúc.
 
-\begin{itemize}
-    \item Thư mục backend: Đóng vai trò lớp vỏ ứng dụng máy tính sử dụng C++ và Qt. Trong đó, thư mục con \code{qml} định nghĩa cửa sổ Qt Quick chứa thành phần Qt WebEngine để hiển thị giao diện web; thư mục con \code{src} chứa mã nguồn C++ khởi tạo ứng dụng, đọc tùy chọn chạy và tổ chức các lớp thực thể, kho lưu trữ cùng cầu nối giao tiếp.
-    \item Thư mục frontend: Chứa toàn bộ mã nguồn giao diện người dùng phát triển bằng React và Vite. Thư mục \code{public} lưu trữ các tài nguyên tĩnh phục vụ ứng dụng web như tệp âm thanh phát âm, nhạc nền; thư mục \code{src} lưu giữ tài nguyên đi cùng mã nguồn (hình ảnh gợi ý, phông chữ, biểu tượng) cùng các thành phần giao diện tái sử dụng; thư mục \code{dist} là kết quả đóng gói giao diện được sinh tự động khi biên dịch.
-    \item Thư mục report: Lưu trữ mã nguồn tài liệu báo cáo học thuật biên soạn bằng LaTeX, tách biệt hoàn toàn với luồng chạy của ứng dụng và phân chia rõ ràng thành phần đầu, nội dung các chương, phần cuối, cấu hình trình bày cùng tài nguyên đồ họa minh họa.
-    \item Thư mục \code{.github} và thư mục \code{build}: Thư mục \code{.github} lưu giữ thiết lập phục vụ cộng tác trên kho mã nguồn, trong khi thư mục \code{build} chỉ chứa các tệp trung gian và sản phẩm biên dịch được CMake và Qt sinh ra tự động.
-\end{itemize}
-
-\subsection{Cơ chế tích hợp và luồng biên dịch ứng dụng}
+\subsection{Build và chế độ chạy}
 \label{subsec:integration_and_build_flow}
-Quá trình phối hợp giữa mô-đun giao diện Vite React, ứng dụng nền C++ Qt 6 và tài liệu báo cáo trong dự án WordSprint được vận hành theo ba luồng làm việc độc lập:
+Vite tạo giao diện tĩnh tại frontend/dist. Trong cấu hình desktop, CMake thêm các tệp này vào tài nguyên ứng dụng dưới tiền tố /dist; các tài nguyên đa phương tiện được thêm dưới tiền tố /storage. Vì vậy, bản phát hành có thể nạp giao diện và tài nguyên từ ứng dụng Qt mà không cần một máy chủ web từ xa.
 
-\begin{itemize}
-    \item Chế độ phát triển: Mô-đun giao diện React trên máy chủ phát triển Vite có thể vận hành, kiểm thử và xây dựng độc lập với ứng dụng Qt. Khi chạy tích hợp trên máy tính, ứng dụng Qt Quick khởi tạo cửa sổ Qt WebEngine và nạp trực tiếp giao diện từ máy chủ Vite để phản hồi nhanh các thay đổi trong quá trình lập trình.
-    \item Chế độ đóng gói phát hành: Công cụ Vite biên dịch toàn bộ mã nguồn React, JavaScript cùng tài nguyên đa phương tiện trong thư mục \code{frontend} thành bộ tệp tĩnh tại thư mục \code{dist}. Sau đó, hệ thống cấu hình CMake tiến hành đóng gói thư mục đầu ra này thành tài nguyên nội bộ đi kèm ứng dụng Qt, cho phép thành phần Qt WebEngine nạp giao diện cục bộ mà không phụ thuộc vào máy chủ web bên ngoài.
-    \item Biên dịch tài liệu báo cáo: Toàn bộ mã nguồn báo cáo trong thư mục \code{report} được biên dịch độc lập thông qua hệ thống XeLaTeX để xuất ra tệp tài liệu PDF hoàn chỉnh, hoàn toàn tách biệt khỏi đường chạy và gói cài đặt của phần mềm WordSprint.
-\end{itemize}
+Trong chế độ phát triển, ứng dụng Qt có thể nạp giao diện từ máy chủ Vite tại http://localhost:5173, mặc định khi dùng tùy chọn --debug. Tùy chọn --url cho phép chỉ định URL giao diện khác. Frontend cũng chạy được riêng trong trình duyệt để phát triển giao diện, nhưng các chức năng cần dữ liệu backend phụ thuộc vào Qt WebChannel và do đó cần được kiểm tra trong ứng dụng desktop.
+
+Mã nguồn báo cáo được biên dịch độc lập với ứng dụng bằng XeLaTeX và BibTeX. Việc biên dịch báo cáo không thuộc luồng build của WordSprint.
 
 \section{Kiến trúc tổng thể}
 \label{sec:overall_architecture}
-WordSprint là một ứng dụng desktop được chia thành hai phân hệ chính:
-\begin{itemize}
-    \item Backend – thực hiện bằng C++20 và Qt6 (Qt WebEngine). Backend chịu trách nhiệm khởi tạo cửa sổ Qt, quản lý vòng đời ứng dụng, cung cấp các dịch vụ nghiệp vụ (quản lý điểm, hồ sơ người dùng, giao tiếp với WebChannel) và nhúng giao diện web.
-    \item Frontend – một SPA (Single Page Application) được viết bằng React 19, Vite và Tailwind CSS. Frontend chịu trách nhiệm hiển thị UI, xử lý tương tác người dùng, thực hiện logic trò chơi và gọi các API C++ thông qua QtWebChannel.
-\end{itemize}
-Kiến trúc được mô tả bằng sơ đồ sau (được thể hiện bằng bảng):
+WordSprint chạy như một tiến trình desktop duy nhất, không triển khai backend dạng máy chủ hay dịch vụ HTTP riêng. Qt Quick tạo cửa sổ và hiển thị frontend bằng WebEngineView; Qt WebChannel đăng ký đối tượng BridgeController để JavaScript gọi các phương thức C++ đã công bố. Backend truy cập SQLite cục bộ thông qua các repository. Phân chia trách nhiệm giữa các tầng được tóm tắt trong Bảng~\ref{tab:architecture_layers}.
 
-\begin{table}[h!]
-\centering
-\caption{Sơ đồ tầng kiến trúc WordSprint}
+\begin{xltabular}{\textwidth}{|L{3.7cm}|Y|}
+\caption{Các tầng kiến trúc WordSprint}
 \label{tab:architecture_layers}
-\begin{tabularx}{\textwidth}{|L{4.2cm}|Y|}
+\\
 \hline
-\thcell{Tầng} & \thcell{Mô tả} \\ \hline
-\textit{UI (frontend)} & React components, Tailwind CSS, Vite dev server hoặc tài nguyên build tĩnh. \\ \hline
-\textit{Bridge (Qt WebChannel)} & Kết nối JavaScript <-> C++ qua đối tượng đăng ký trong \code{QQmlApplicationEngine}. \\ \hline
-\textit{Backend (C++/Qt)} & Quản lý vòng đời Qt, xử lý nghiệp vụ, lưu trữ dữ liệu, cung cấp API cho frontend. \\ \hline
-\textit{Data (database)} & Cơ sở dữ liệu SQLite lưu trữ người dùng, cấu hình âm thanh, từ vựng và lịch sử lượt chơi. \\ \hline
-\end{tabularx}
-\end{table}
+\thcell{Tầng} & \thcell{Trách nhiệm và thành phần} \\ \hline
+\endfirsthead
+\hline
+\thcell{Tầng} & \thcell{Trách nhiệm và thành phần} \\ \hline
+\endhead
+Giao diện và gameplay & React hiển thị màn hình; Zustand lưu trạng thái giao diện. View model frontend quản lý lượt chơi, sinh dạng câu hỏi, kiểm tra câu trả lời, tính điểm, chuỗi trả lời và đồng hồ. \\ \hline
+Tích hợp desktop & QML tạo cửa sổ Qt Quick và WebEngineView; Qt WebChannel đăng ký BridgeController cho JavaScript. \\ \hline
+Dịch vụ backend & BridgeController nhận yêu cầu, kiểm tra dữ liệu, phối hợp các repository và trả phản hồi JSON. \\ \hline
+Truy cập dữ liệu & UserRepository, StageRepository và RecordRepository đóng gói các thao tác đọc/ghi theo miền dữ liệu. \\ \hline
+Lưu trữ và tài nguyên & SQLite lưu dữ liệu bền vững; tài nguyên frontend, hình ảnh và âm thanh được đóng gói trong tài nguyên Qt. \\ \hline
+\end{xltabular}
 
-\section{Thiết kế hướng đối tượng}
+\subsection{Khởi tạo và kết nối các thành phần}
+\label{subsec:component_initialization}
+Điểm vào main tạo QGuiApplication, khởi tạo DatabaseManager, sau đó tạo ba repository dùng chung kết nối cơ sở dữ liệu. ApplicationSetup xác định vị trí tệp SQLite trong thư mục dữ liệu ứng dụng của hệ điều hành, mở cơ sở dữ liệu và nạp schema cùng các tệp seed khi cần khởi tạo phiên bản dữ liệu. Tiếp theo, main tạo BridgeController, truyền đối tượng này vào thuộc tính của cửa sổ QML và nạp Main.qml. Cửa sổ đăng ký bridge vào Qt WebChannel trước khi bắt đầu tải URL frontend.
+
+\subsection{Phân định trách nhiệm backend và frontend}
+\label{subsec:component_responsibilities}
+\begin{itemize}
+    \item Backend C++/Qt: Cung cấp các thao tác lấy danh sách hồ sơ, tạo hồ sơ, cập nhật thiết lập âm thanh, tải bảng xếp hạng, bắt đầu màn chơi và lưu kết quả. Backend truy vấn chủ đề, màn chơi, từ vựng và lịch sử kết quả; đồng thời trả trạng thái mở khóa và bản đồ tiến độ cho frontend.
+    \item Frontend React: Hiển thị màn hình và điều phối tương tác. View model gameplay nhận cấu hình cùng danh sách từ backend, sau đó tạo câu hỏi scramble, fill-in-the-blank hoặc audio; quản lý câu hỏi đang chọn, câu trả lời, thời gian, điểm và kết quả trong trạng thái frontend.
+    \item SQLite và tài nguyên: SQLite giữ dữ liệu nghiệp vụ có cấu trúc. Hình ảnh và âm thanh là các tệp tài nguyên được đóng gói cùng ứng dụng; đường dẫn tương đối trong dữ liệu được dùng để tạo URL tài nguyên Qt khi hiển thị hoặc phát nội dung.
+\end{itemize}
+
+Do logic đối chiếu câu trả lời, tính điểm và đồng hồ nằm ở frontend, backend không điều phối từng đáp án trong quá trình chơi. Khi lượt chơi kết thúc, frontend gửi điểm và thời gian hoàn thành tới completeStage; backend kiểm tra định dạng và giá trị cơ bản, xác nhận hồ sơ/màn chơi hợp lệ và đã mở khóa, sau đó lưu bản ghi. Đây là ranh giới trách nhiệm của phiên bản hiện tại.
+
+\section{Thiết kế hướng đối tượng và mô hình dữ liệu}
 \label{sec:oop_design}
-Kiến trúc OOP được tổ chức chặt chẽ ở tầng xử lý backend C++, bám sát biểu đồ lớp hệ thống (Hình~\ref{fig:class_diagram}) với các thành phần chính:
+Thiết kế C++ sử dụng các lớp dịch vụ nhỏ và cấu trúc dữ liệu miền, thay vì một lớp GameSession hay hệ phân cấp lớp câu đố ở backend. Các thành phần chính được mô tả dưới đây.
 
-\subsection{Lớp điều phối phiên chơi \texttt{GameSession}}
-\label{subsec:gamesession}
+\subsection{Các lớp điều phối và truy cập dữ liệu}
+\label{subsec:backend_classes}
 \begin{itemize}
-    \item Thuộc tính: \code{currentUser} (User), \code{stage} (Stage), \code{questions} (mảng \code{PuzzleQuestion}), \code{currentIndex} (int), \code{score} (int), \code{currentStreak} (int), \code{timeRemaining} (int), \code{isPaused} (bool).
-    \item Phương thức: \code{startSession(WordItem[] words)}, \code{submitAnswer(string input)}, \code{advanceNextQuestion()}, \code{tickTimer()}, \code{pause()}, \code{resume()}, \code{finishSession()}.
-    \item Mối quan hệ: Sở hữu phiên của người dùng (\code{belongs to User}), bao gồm màn chơi (\code{contains Stage}), quản lý tập câu đố (\code{manages PuzzleQuestion}) và sinh ra bản ghi \code{StageRecord} khi kết thúc lượt chơi.
+    \item ApplicationSetup: xác định vị trí cơ sở dữ liệu, khởi tạo schema/seed và chọn URL frontend theo chế độ chạy.
+    \item DatabaseManager: quản lý kết nối Qt SQL, mở/đóng SQLite, khởi tạo schema và nạp dữ liệu seed trong giao dịch.
+    \item BridgeController: lớp QObject công bố các phương thức gọi được từ WebChannel. Mỗi phương thức nhận yêu cầu dạng chuỗi JSON và trả phản hồi JSON; lớp này phối hợp kiểm tra yêu cầu và các repository.
+    \item UserRepository: đọc danh sách người dùng, tạo hồ sơ và cập nhật thiết lập âm thanh.
+    \item StageRepository: đọc chủ đề, cấu hình màn chơi, từ vựng ngẫu nhiên, trạng thái mở khóa và bản đồ tiến độ.
+    \item RecordRepository: ghi kết quả, truy vấn kết quả tốt nhất, bảng xếp hạng theo màn chơi và bảng xếp hạng tổng thể.
 \end{itemize}
 
-\subsection{Phân cấp câu đố đa hình \texttt{PuzzleQuestion}}
-\label{subsec:puzzlequestion_hierarchy}
-\begin{itemize}
-    \item Lớp trừu tượng cơ sở \code{PuzzleQuestion}:
-    \begin{itemize}
-        \item Thuộc tính bảo vệ: \code{wordItem} (WordItem), \code{status} (QuestionStatus), \code{hintImage} (string).
-        \item Phương thức thuần ảo: \code{generatePrompt()* string}, \code{checkAnswer(string input)* bool}.
-        \item Phương thức cụ thể: \code{markSolved() void}.
-    \end{itemize}
-    \item Lớp dẫn xuất \code{ScrambleQuestion}: Bổ sung mảng ký tự xáo trộn \code{scrambledLetters}; hiện thực hóa thuật toán đảo ký tự trong \code{generatePrompt()} và so khớp chuỗi trong \code{checkAnswer()}.
-    \item Lớp dẫn xuất \code{FillBlankQuestion}: Bổ sung chuỗi mẫu che \code{maskedPattern} và danh sách chỉ mục ẩn \code{hiddenIndices}; tự động tính tỷ lệ ký tự ẩn theo cấp độ CEFR và kiểm tra đáp án điền từ.
-    \item Lớp dẫn xuất \code{AudioQuestion}: Quản lý đường dẫn âm thanh \code{audioPath}, số lượt nghe tối đa \code{maxReplays} và số lượt còn lại \code{remainingReplays}; cung cấp phương thức \code{playAudio()} và so khớp từ nghe được.
-\end{itemize}
-
-\subsection{Các thực thể miền và kiểu liệt kê}
+\subsection{Các kiểu dữ liệu miền}
 \label{subsec:domain_entities}
-\begin{itemize}
-    \item Lớp \code{User}: Quản lý thông tin hồ sơ (\code{userId}, \code{username}, \code{createdAt}) và đóng gói các tùy chọn âm lượng (\code{bgmEnabled}, \code{sfxEnabled}, \code{bgmVolume}, \code{sfxVolume}) cùng phương thức cập nhật \code{updateAudioPreferences}.
-    \item Lớp \code{Stage}: Định nghĩa cấu hình màn chơi (\code{stageId}, \code{topicId}, \code{cefrLevel}, \code{timeLimit}, \code{questionCount}, \code{passScore}) cùng phương thức nghiệp vụ \code{isPassed(int score)} để kiểm tra điều kiện vượt màn.
-    \item Lớp \code{WordItem}: Thực thể lưu trữ từ vựng tiếng Anh gốc (\code{targetWord}), phân loại chủ đề và độ khó, kết hợp tài nguyên đa phương tiện (\code{audioPath}, \code{hintImagePath}).
-    \item Lớp \code{StageRecord}: Thực thể lưu trữ kết quả hoàn thành (\code{recordId}, \code{userId}, \code{stageId}, \code{score}, \code{completionTime}, \code{playedAt}) phục vụ thống kê và bảng xếp hạng.
-    \item Lớp \code{Topic}: Thực thể chủ đề từ vựng (\code{topicId}, \code{topicName}).
-    \item Kiểu liệt kê \code{CEFRLevel}: Định nghĩa 6 bậc trình độ chuẩn châu Âu (\code{A1}, \code{A2}, \code{B1}, \code{B2}, \code{C1}, \code{C2}).
-    \item Kiểu liệt kê \code{QuestionStatus}: Quản lý vòng đời trạng thái của từng câu hỏi trong trận đấu (\code{QUEUED}, \code{CURRENT}, \code{SOLVED}).
-\end{itemize}
+Các kiểu trong backend/src/models chủ yếu là cấu trúc dữ liệu dùng để ánh xạ bản ghi SQLite hoặc đóng gói dữ liệu trả về. User biểu diễn hồ sơ cùng thiết lập âm thanh; Topic, Stage và WordItem biểu diễn chủ đề, cấu hình màn chơi và từ vựng; StageRecord biểu diễn một lần hoàn thành. Các kiểu StageMapItem, StageStatusDTO, StageRecordDTO và OverallRankDTO đóng gói dữ liệu đã tổng hợp cho giao diện. CEFRLevel biểu diễn sáu cấp độ A1--C2. Quy tắc tính điểm và trạng thái câu hỏi thuộc view model JavaScript, không phải các lớp miền C++.
 
-\section{Luồng xử lý nghiệp vụ và giao thức giao tiếp}
+\section{Luồng nghiệp vụ và giao tiếp}
 \label{sec:workflow}
-Quy trình thực thi một lượt chơi được vận hành đồng bộ giữa giao diện React và đối tượng điều phối backend \code{GameSession} theo trình tự:
 
+\subsection{Khởi tạo dữ liệu giao diện}
+\label{subsec:frontend_data_flow}
+Khi frontend kết nối, dịch vụ qtBridge tìm đối tượng bridgeController trong Qt WebChannel và gọi phương thức tương ứng. Các yêu cầu dữ liệu được mã hóa thành JSON; phương thức C++ phân tích yêu cầu, gọi repository cần thiết rồi trả chuỗi JSON. Phản hồi thành công chứa trạng thái ok và dữ liệu, còn lỗi chứa trạng thái error cùng thông điệp.
+
+\subsection{Bắt đầu và hoàn tất màn chơi}
+\label{subsec:stage_workflow}
+Luồng một màn chơi được thực hiện như sau:
 \begin{enumerate}
-    \item Khởi tạo ứng dụng: Lớp \code{QQmlApplicationEngine} nạp \code{Main.qml}, nhúng cửa sổ trình duyệt WebEngine và kết nối cầu nối \code{QtWebChannel} giữa C++ và JavaScript.
-    \item Khởi tạo phiên chơi: Khi người chơi chọn màn chơi trên giao diện, thông điệp khởi tạo được truyền qua WebChannel kích hoạt \code{GameSession.startSession(user, stage)}. Đối tượng \code{GameSession} truy vấn từ vựng từ \code{StageRepository}, thực hiện giải thuật \code{assignShuffledQuizTypes} và khởi tạo danh sách câu đố đa hình \code{PuzzleQuestion} (Scramble, Fill-in-the-Blank, Audio).
-    \item Nạp câu đố và đếm thời gian: Phương thức \code{generatePrompt()} sinh dữ liệu hiển thị (từ xáo trộn, mẫu che hoặc tệp âm thanh) chuyển về giao diện React; \code{GameSession} khởi tạo trạng thái và kích hoạt đồng hồ đếm ngược.
-    \item Xử lý câu trả lời: Người chơi nhập từ và nhấn Submit; giao diện gửi chuỗi đáp án tới \code{GameSession.submitAnswer(input)}. Phương thức ảo \code{checkAnswer(input)} trên câu đố hiện tại được kích hoạt:
-    \begin{itemize}
-        \item Nếu sai: \code{GameSession} gọi \code{resetStreak()} đưa chuỗi đúng về 0 và thông báo lỗi hiển thị viền đỏ rung lắc trên giao diện.
-        \item Nếu đúng: \code{GameSession} gọi \code{markSolved()} chuyển trạng thái sang \code{SOLVED}, gọi \code{incrementStreak()} tăng chuỗi thưởng và gọi \code{addScore} tích lũy điểm số.
-    \end{itemize}
-    \item Điều hướng và kết thúc phiên: Nếu còn câu chưa giải, \code{GameSession} gọi \code{advanceNextQuestion()} chuyển sang câu tiếp theo. Khi toàn bộ câu hỏi đã hoàn thành hoặc hết giờ đếm ngược, \code{GameSession.finishSession()} đóng gói dữ liệu tạo \code{StageRecord}, gọi \code{RecordRepository.save(record)} để lưu vào SQLite, đối chiếu \code{Stage.isPassed(score)} và gửi kết quả tổng kết về giao diện hiển thị hộp thoại chiến thắng.
+    \item Frontend gọi startStage với userId và stageId. Backend kiểm tra yêu cầu, trạng thái mở khóa, cấp CEFR và cấu hình màn; StageRepository lấy ngẫu nhiên số từ cần thiết từ word\_pool.
+    \item BridgeController trả cấu hình màn cùng từ, hình ảnh gợi ý và thông tin tài nguyên audio hợp lệ. Nếu số từ hợp lệ không đủ cho cấu hình màn, yêu cầu bị từ chối thay vì trả danh sách không đầy đủ.
+    \item View model frontend chọn dạng câu hỏi cho từng từ. Tùy cấp CEFR, nó thiết lập điểm cho câu đúng, tỷ lệ ký tự bị ẩn và số lượt nghe; từ không có audio khả dụng không được chọn cho dạng câu hỏi audio.
+    \item Frontend điều khiển đồng hồ đếm ngược, việc điều hướng câu hỏi, so khớp câu trả lời không phân biệt hoa thường, chuỗi trả lời liên tiếp và điểm số. Các câu hỏi được tạo và trạng thái phiên chỉ tồn tại trong phiên frontend.
+    \item Khi hết giờ hoặc hoàn thành toàn bộ câu hỏi, frontend gọi completeStage với người dùng, màn chơi, điểm và thời gian hoàn thành. Backend kiểm tra màn chơi đã mở khóa, ghi một dòng vào stage\_records, sau đó tải lại thông tin kết quả tốt nhất và bản đồ màn chơi để trả về.
 \end{enumerate}
 
-\subsection{Định dạng dữ liệu trao đổi}
+\subsection{Các thao tác dữ liệu khác}
+\label{subsec:other_workflows}
+getProfiles kết hợp người dùng, tiến độ màn và kết quả tốt nhất để trả về điểm tổng cùng trạng thái từng màn. createProfile kiểm tra tên người dùng theo quy tắc hiện hành trước khi ghi dữ liệu. updateAudio lưu trạng thái bật/tắt và âm lượng nhạc nền/hiệu ứng. getLeaderboard lấy bảng xếp hạng theo màn hoặc tổng thể từ các kết quả được lưu. Các thao tác này sử dụng chung các repository và cơ chế phản hồi JSON của bridge.
+
+\subsection{Hình thức trao đổi qua Qt WebChannel}
 \label{subsec:data_format}
-Giao tiếp giữa frontend và backend dựa trên JSON truyền qua QtWebChannel:
+WebChannel truyền lời gọi phương thức tới đối tượng C++ đã đăng ký; dữ liệu ứng dụng là chuỗi JSON, không phải một API HTTP. Ví dụ yêu cầu bắt đầu màn chơi và phản hồi rút gọn:
 
 \begin{lstlisting}
-// Example payload from frontend to backend
+// Request
+{"userId": 1, "stageId": 2}
+
+// Successful response (abbreviated)
 {
-    "action": "processAnswer",
-    "payload": {
-        "answer": "apple",
-        "puzzleId": "scramble-001"
-    }
+  "status": "ok",
+  "stageId": 2,
+  "cefrLevel": "A1",
+  "timeLimit": 60,
+  "passScore": 80,
+  "words": [...]
 }
 
-// Example response from backend to frontend
-{
-    "status": "ok",
-    "score": 85,
-    "timeRemaining": 12.3,
-    "nextPuzzle": {
-        "id": "fillin-042",
-        "question": "_ppl_"
-    }
-}
+// Error response
+{"status": "error", "message": "Stage is locked and cannot be started"}
 \end{lstlisting}
 
 \section{Lưu trữ dữ liệu}
 \label{sec:data_storage}
-Toàn bộ dữ liệu của WordSprint được quản lý bền vững thông qua hệ quản trị cơ sở dữ liệu nhúng SQLite 3 và mẫu thiết kế Repository (\code{DatabaseManager}, \code{SqliteVocabularyRepository}) gồm năm bảng quan hệ:
+WordSprint sử dụng SQLite cục bộ với năm bảng quan hệ được khai báo trong backend/sql/schema.sql:
 \begin{itemize}
-    \item Hồ sơ và cấu hình người dùng (\code{users}): Lưu trữ định danh người chơi, thời gian khởi tạo và tích hợp trực tiếp các thiết lập âm lượng cá nhân hóa (\code{bgm\_enabled}, \code{sfx\_enabled}, \code{bgm\_volume}, \code{sfx\_volume}).
-    \item Chủ đề và cấu hình màn chơi (\code{topics}, \code{stages}): Phân cấp màn chơi theo chuẩn CEFR (từ A1 đến C2) với ràng buộc duy nhất phức hợp \code{(topic\_id, cefr\_level)}, quy định số câu hỏi, thời gian đếm ngược và điểm chuẩn vượt màn \code{pass\_score}.
-    \item Kho từ vựng (\code{word\_pool}): Lưu trữ từ vựng tiếng Anh gốc theo chủ đề và cấp độ khó, kết hợp đường dẫn tệp âm thanh phát âm (\code{audio\_path}) và hình ảnh minh họa gợi ý (\code{hint\_image\_path}).
-    \item Lịch sử lượt chơi và bảng xếp hạng (\code{stage\_records}): Nguồn dữ liệu duy nhất (Single Source of Truth) lưu trữ kết quả của mọi lượt chơi, làm căn cứ tổng hợp kỷ lục cá nhân, tiến độ mở khóa cấp độ CEFR kế tiếp và phân định thứ hạng trên bảng xếp hạng Top 10.
+    \item users: định danh, tên hồ sơ, thời điểm tạo và thiết lập âm thanh.
+    \item topics: danh mục chủ đề từ vựng.
+    \item stages: chủ đề, cấp CEFR, giới hạn thời gian, số câu hỏi và điểm đạt.
+    \item word\_pool: từ vựng theo chủ đề/cấp độ, đường dẫn hình gợi ý và đường dẫn audio tùy chọn.
+    \item stage\_records: từng lần hoàn thành, gồm người dùng, màn chơi, điểm, thời gian và thời điểm ghi nhận.
 \end{itemize}
+
+Các khóa ngoại liên kết màn chơi với chủ đề, bản ghi với người dùng và màn chơi, đồng thời bật kiểm tra khóa ngoại trên kết nối SQLite. Lịch sử các lần chơi được giữ trong stage\_records; điểm tốt nhất và trạng thái vượt màn được suy ra từ những bản ghi này, không lưu trong một bảng tiến độ riêng. Bảng xếp hạng theo màn sắp xếp theo điểm giảm dần rồi thời gian hoàn thành tăng dần; bảng tổng hợp sử dụng kết quả tốt nhất của từng người dùng trên từng màn.
+
+Tệp cơ sở dữ liệu được đặt trong thư mục dữ liệu ứng dụng của hệ điều hành. Schema và dữ liệu khởi tạo được quản lý bằng các tệp SQL trong backend. Tệp âm thanh và hình ảnh nằm ngoài SQLite và được nhúng thành tài nguyên Qt dưới qrc:/storage; frontend đã build được nhúng dưới qrc:/dist.
 
 \section{Kết luận}
 \label{sec:architecture_conclusion}
-Kiến trúc WordSprint tách rời rõ ràng giữa backend C++/Qt và frontend React, cho phép tận dụng ưu điểm hiệu năng gốc và hệ sinh thái web. Thiết kế OOP và các mẫu thiết kế (Factory Method, Singleton cho \code{ScoreManager}) giúp mở rộng dễ dàng, trong khi giao thức JSON/QtWebChannel đảm bảo truyền thông tin nhanh chóng và bảo trì tốt.
+Kiến trúc hiện tại kết hợp một vỏ ứng dụng desktop Qt/C++ với frontend React, giao tiếp nội bộ qua Qt WebChannel và lưu trữ SQLite cục bộ. Backend chịu trách nhiệm truy vấn dữ liệu, quản lý hồ sơ và kết quả; frontend đảm nhận giao diện và logic trong phiên chơi. Việc phân định này phản ánh đúng mã nguồn hiện tại, đồng thời làm rõ rằng WordSprint không có máy chủ backend độc lập và không triển khai GameSession hay các lớp câu đố đa hình ở C++.

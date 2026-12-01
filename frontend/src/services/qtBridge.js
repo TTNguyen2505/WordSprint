@@ -144,6 +144,8 @@ export const completeStage = (request) =>
 export const getProfiles = () => invokeDataMethod("getProfiles");
 export const createProfile = (name) =>
     invokeDataMethod("createProfile", { name });
+export const deleteProfile = (userId) =>
+    invokeDataMethod("deleteProfile", { userId });
 export const updateAudio = (userId, settings) =>
     invokeDataMethod("updateAudio", { userId, ...settings });
 export const getLeaderboard = (stageId) =>

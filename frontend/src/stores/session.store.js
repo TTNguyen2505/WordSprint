@@ -1,14 +1,16 @@
 import { create } from "zustand";
 import {
     createProfile,
+    deleteProfile,
     getProfiles,
     updateAudio
 } from "../services/qtBridge.js";
 
-const defaultApi = { getProfiles, createProfile, updateAudio };
+const defaultApi = { getProfiles, createProfile, deleteProfile, updateAudio };
 
 export function createAppSessionStore(api = defaultApi) {
     let loadingProfiles = null;
+    let profileRevision = 0;
     return create((set, get) => ({
         profiles: [],
         activeId: null,
@@ -18,11 +20,13 @@ export function createAppSessionStore(api = defaultApi) {
             if (loadingProfiles) return loadingProfiles;
             if (get().status !== "ready")
                 set({ status: "loading", error: null });
+            const revision = profileRevision;
             loadingProfiles = (async () => {
                 try {
                     const { profiles } = await Promise.resolve().then(() =>
                         api.getProfiles()
                     );
+                    if (revision !== profileRevision) return;
                     const activeId = profiles.some(
                         (profile) => profile.id === get().activeId
                     )
@@ -54,6 +58,31 @@ export function createAppSessionStore(api = defaultApi) {
                     { cause: error }
                 );
             }
+        },
+        async deleteProfile(userId) {
+            if (loadingProfiles) await loadingProfiles;
+            if (!get().profiles.some((profile) => profile.id === userId)) {
+                throw new Error("Profile was not found.");
+            }
+            if (get().activeId === userId) {
+                throw new Error(
+                    "Switch profiles before deleting this profile."
+                );
+            }
+            await api.deleteProfile(userId);
+            profileRevision += 1;
+            set((state) => {
+                const profiles = state.profiles.filter(
+                    (profile) => profile.id !== userId
+                );
+                return {
+                    profiles,
+                    activeId:
+                        state.activeId === userId
+                            ? (profiles[0]?.id ?? null)
+                            : state.activeId
+                };
+            });
         },
         async updateAudio(settings) {
             const userId = get().activeId;
