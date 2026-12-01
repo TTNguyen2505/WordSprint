@@ -35,8 +35,9 @@ The planned **Neo-brutalism** visual style uses bold borders, sharp corners, har
 
 Qt/QML provide the desktop shell and display the React frontend in a `WebEngineView`. There is no separate backend service; the C++ repositories use a local SQLite database.
 
-The seed contains one topic with A1 and A2 pools of 10 words and B1 and B2 pools of 12 words.
-Their generated images and pronunciation audio are included under `storage/images/` and `storage/audio/`.
+The seed contains 12 stages across seven topics and CEFR levels A1 to C2, with 432 vocabulary entries.
+Each stage has a pool three times its question count. Images and pronunciation audio are stored under
+`storage/images/` and `storage/audio/`.
 Files in `storage/` are embedded at build time under `qrc:/storage/`, preserving their subdirectories.
 The WebChannel returns non-audio database paths as relative strings. For stage questions, it validates
 optional audio files and returns an embedded `qrc:/storage/audio/...` URL only when the resource exists.
@@ -58,6 +59,10 @@ To generate missing audio and update the seed paths, install `edge-tts` and run
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, then run `py scripts\generate_word_images.py`.
 Image generation uses Cloudflare Workers AI and may incur charges. Both scripts reuse existing files;
 rebuild the app to embed new resources. Seed changes do not update existing databases unless reset.
+
+To generate 21:9 stage thumbnails, use the same Pillow and Cloudflare configuration and run
+`py scripts\generate_stage_thumbnails.py`. The script reads the seeded stages and writes one PNG per
+stage to `storage/images/stage_thumbnails/stage_<stage_id>.png`, reusing valid existing thumbnails.
 
 ## Clone the repository
 

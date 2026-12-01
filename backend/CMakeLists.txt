@@ -159,6 +159,7 @@ endif()
 
 if(STORAGE_FILES)
     qt_add_resources(WordSprint "storage_resources"
+        BIG_RESOURCES
         PREFIX "/storage"
         BASE "${STORAGE_DIR}"
         FILES ${STORAGE_FILES}
