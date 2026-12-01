@@ -5,22 +5,18 @@
 \chapter{Triển khai}
 \label{chap:implementation}
 
-% -------------------------------------------------
-% Môi trường phát triển và quy trình build
-% -------------------------------------------------
 \section{Môi trường phát triển và quy trình build}
 \label{sec:build_environment}
 Dự án WordSprint được phát triển trên hệ điều hành Windows x64 với các công cụ sau:
 \begin{itemize}
     \item Compiler: MSVC (đi kèm Visual Studio 2022) với chuẩn C++20.
-    \item CMake: phiên bản ≥ 3.22 để cấu hình dự án và quản lý phụ thuộc Qt.
-    \item Qt: Qt 6.11.3 (MSVC 2022 64‑bit) – các module Core, Gui, Qml, Quick, WebEngineQuick, WebChannel.
+    \item CMake: phiên bản \ge 3.22 để cấu hình dự án và quản lý phụ thuộc Qt.
+    \item Qt: Qt 6.11.3 (MSVC 2022 64-bit) - các module Core, Gui, Qml, Quick, WebEngineQuick, WebChannel.
     \item Node.js: phiên bản 22.x và pnpm để quản lý phụ thuộc frontend.
     \item Vite: công cụ xây dựng nhanh cho React 19.
-    \item Tailwind CSS 4: cho việc tạo kiểu UI.
 \end{itemize}
 
-\subsection{Cấu hình CMake (tập tin CMakeLists.txt)}
+\subsection{Cấu hình CMake}
 \label{subsec:cmake}
 \begin{lstlisting}[caption={CMakeLists.txt tại gốc dự án}, label={lst:cmake_root}]
 cmake_minimum_required(VERSION 3.22)
@@ -44,7 +40,7 @@ Trong file này, CMake tự động thêm đường dẫn Qt khi tồn tại, sa
     \item Mở "Developer PowerShell for VS 2022".
     \item Kiểm tra công cụ: cl /Bv, cmake --version.
     \item Tạo thư mục build và chạy CMake:
-    \begin{lstlisting}[caption={Câu lệnh build backend}, label={lst:backend_build}]
+          \begin{lstlisting}[caption={Câu lệnh build backend}, label={lst:backend_build}]
 mkdir build
 cd build
 cmake -S .. -B . -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:/Qt/6.11.3/msvc2022_64"
@@ -58,16 +54,16 @@ cmake --build . --config Release
 \begin{enumerate}
     \item Mở một cửa sổ PowerShell trong thư mục frontend.
     \item Cài đặt các phụ thuộc:
-    \begin{lstlisting}[caption={Cài đặt phụ thuộc frontend}, label={lst:frontend_deps}]
+          \begin{lstlisting}[caption={Cài đặt phụ thuộc frontend}, label={lst:frontend_deps}]
 pm install -g pnpm   # if not already installed
 pnpm install --frozen-lockfile
 \end{lstlisting}
     \item Chạy máy chủ phát triển (dev):
-    \begin{lstlisting}[caption={Khởi động Vite dev server}, label={lst:frontend_dev}]
+          \begin{lstlisting}[caption={Khởi động Vite dev server}, label={lst:frontend_dev}]
 pnpm dev
 \end{lstlisting}
     \item Để tạo bản build tĩnh, dùng:
-    \begin{lstlisting}[caption={Build frontend}, label={lst:frontend_build}]
+          \begin{lstlisting}[caption={Build frontend}, label={lst:frontend_build}]
 pnpm build
 \end{lstlisting}
     \item Sau khi build, các file tĩnh được đặt trong frontend/dist và được Qt WebEngine tải khi chạy chế độ Release.
@@ -77,25 +73,22 @@ pnpm build
 \label{subsec:run}
 \begin{enumerate}
     \item Chạy backend trong chế độ debug (tự động kết nối tới Vite dev server):
-    \begin{lstlisting}[caption={Chạy ứng dụng trong debug}, label={lst:run_debug}]
+          \begin{lstlisting}[caption={Chạy ứng dụng trong debug}, label={lst:run_debug}]
 build\backend\Release\WordSprint.exe --debug
 \end{lstlisting}
     \item Hoặc chạy bản release, sẽ tải tài nguyên tĩnh từ frontend/dist:
-    \begin{lstlisting}[caption={Chạy bản release}, label={lst:run_release}]
+          \begin{lstlisting}[caption={Chạy bản release}, label={lst:run_release}]
 build\backend\Release\WordSprint.exe
 \end{lstlisting}
 \end{enumerate}
 
-% -------------------------------------------------
-% Thực hiện các chức năng cốt lõi
-% -------------------------------------------------
 \section{Thực hiện các chức năng cốt lõi}
 \label{sec:core_features}
 Dưới đây là các đoạn mã tiêu biểu mô tả cách triển khai các chức năng chính.
 
 \subsection{Khởi tạo Qt và tải giao diện web}
 \label{subsec:qt_init}
-\begin{lstlisting}[caption={main.cpp – khởi tạo Qt và WebEngineView}, label={lst:main_cpp}]
+\begin{lstlisting}[caption={main.cpp - khởi tạo Qt và WebEngineView}, label={lst:main_cpp}]
 int main(int argc, char *argv[]) {
     // Enable GPU rendering in Chromium.
     qputenv("QTWEBENGINE_CHROMIUM_FLAGS",
@@ -136,11 +129,11 @@ int main(int argc, char *argv[]) {
     return app.exec();
 }
 \end{lstlisting}
-Đoạn mã trên quyết định URL nguồn (dev server hoặc tĩnh) và khởi tạo QQmlApplicationEngine để nhúng giao diện React.
+Đoạn mã trên quyết định URL nguồn (dev server hoặc tĩnh) và khởi tạo QQmlApplicationEngine để nhúng giao diện React. Cơ chế hiển thị nội dung web trong ứng dụng Qt được cung cấp bởi Qt WebEngine \cite{qtWebEngine}.
 
-\subsection{Main.qml – cửa sổ Qt WebEngineView}
+\subsection{Main.qml - cửa sổ Qt WebEngineView}
 \label{subsec:main_qml}
-\begin{lstlisting}[caption={Main.qml – WebEngineView}, label={lst:main_qml}]
+\begin{lstlisting}[caption={Main.qml - WebEngineView}, label={lst:main_qml}]
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
@@ -163,72 +156,83 @@ Window {
 \end{lstlisting}
 WebEngineView chịu trách nhiệm hiển thị toàn bộ SPA React.
 
-\subsection{Frontend – chuyển đổi hành động người dùng thành yêu cầu C++}
+\subsection{Điều phối phiên chơi qua frontend và Qt WebChannel}
 \label{subsec:frontend_bridge}
-Trong React, khi người dùng khởi động trò chơi, một thông điệp JSON được gửi qua WebChannel. Đoạn mã mẫu minh họa cách gọi hàm C++:
-\begin{lstlisting}[caption={Gửi lệnh startGame tới backend}, label={lst:frontend_js}]
-// frontend/src/App.jsx (abridged excerpt)
-function startGame() {
-    const payload = { action: "startGame" };
-    window.qt?.webChannel?.objects?.backend?.processMessage(JSON.stringify(payload));
-}
-\end{lstlisting}
-Backend nhận thông điệp và thực hiện GameEngine::startGame() (được đăng ký trong C++ – không có trong ví dụ hiện tại nhưng logic tương tự). Các phản hồi được trả về dưới dạng JSON và cập nhật UI thông qua state React.
+Khi người chơi chọn một màn đã mở khóa, Application truyền mã hồ sơ và mã màn chơi vào PlayScreen. View model gọi startStage qua dịch vụ qtBridge; yêu cầu được tuần tự hóa thành JSON để Qt WebChannel chuyển tới BridgeController. Cơ chế gọi phương thức giữa JavaScript và QObject được đăng ký theo Qt WebChannel \cite{qtWebChannel}; frontend React xử lý phản hồi và cập nhật giao diện theo mô hình thành phần \cite{reactDocs}. Backend kiểm tra hồ sơ, trạng thái mở khóa và cấu hình màn, sau đó trả về cấp độ, thời lượng, điểm đạt cùng danh sách từ hợp lệ lấy từ SQLite. Từ không có tài nguyên audio khả dụng không được dùng cho câu hỏi nghe.
 
-% -------------------------------------------------
-% Kiểm thử chức năng và biên
-% -------------------------------------------------
+Frontend xác thực phản hồi và tự sinh các câu hỏi dạng xáo trộn chữ, điền khuyết hoặc audio theo cấp độ. Đồng hồ, điều hướng câu hỏi, so khớp câu trả lời, chuỗi trả lời liên tiếp và điểm số đều được quản lý trong view model frontend; backend không nhận từng câu trả lời và không tính điểm trong phiên. Khi giải hết câu hỏi hoặc hết giờ, frontend gọi completeStage một lần với hồ sơ, màn chơi, điểm và thời gian hoàn thành. Backend kiểm tra yêu cầu và trạng thái màn, ghi kết quả vào bảng stage\_records, rồi trả thông tin kết quả và tiến độ mới.
+
+Hai lời gọi chính của view model được minh họa dưới đây:
+\begin{lstlisting}[caption={Khởi tạo màn chơi và gửi kết quả qua qtBridge}, label={lst:frontend_js}]
+const response = await api.startStage({ userId, stageId });
+const questions = makeQuestions(response.words, response.cefrLevel, random);
+
+await api.completeStage({
+    userId,
+    stageId,
+    score: state.score,
+    completionTime
+});
+\end{lstlisting}
+
+Nếu lưu kết quả thất bại hoặc phản hồi không xác nhận thành công, giao diện chuyển sang trạng thái lỗi lưu thay vì hiển thị lượt chơi như đã được ghi nhận. Sau khi hoàn tất, ứng dụng tải lại hồ sơ và tiến độ; bảng xếp hạng được lấy riêng qua getLeaderboard.
+
+\subsection{Giao diện ứng dụng}
+\label{subsec:application_screens}
+Ba ảnh dưới đây minh họa các bước chính của ứng dụng: chọn hồ sơ, chơi một màn và xem bảng xếp hạng. Hình~\ref{fig:profile_management} cho thấy hồ sơ đang dùng cùng tiến độ từng người chơi; Hình~\ref{fig:play_screen} minh họa một câu hỏi điền khuyết cấp B1 với đồng hồ và danh sách câu hỏi; Hình~\ref{fig:leaderboard} trình bày bảng xếp hạng tổng thể.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[max width=0.9\linewidth, max height=0.62\textheight, keepaspectratio]{assets/figures/ch04/profile_management.png}
+    \caption{Chọn hồ sơ người chơi và xem tiến độ màn}
+    \label{fig:profile_management}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[max width=0.9\linewidth, max height=0.62\textheight, keepaspectratio]{assets/figures/ch04/play_screen.png}
+    \caption{Màn chơi dạng điền khuyết với đồng hồ và danh sách câu hỏi}
+    \label{fig:play_screen}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[max width=0.9\linewidth, max height=0.62\textheight, keepaspectratio]{assets/figures/ch04/leaderboard.png}
+    \caption{Bảng xếp hạng tổng thể theo điểm và thời gian hoàn thành}
+    \label{fig:leaderboard}
+\end{figure}
+\FloatBarrier
+
 \section{Kiểm thử chức năng và biên}
 \label{sec:testing}
-Kiểm thử được thực hiện theo hai cấp: unit test cho backend (có thể dùng Qt Test) và end‑to‑end test cho frontend (công cụ Playwright hoặc Cypress).
+Các tệp kiểm thử tự động đã được loại khỏi dự án. Vì vậy, nội dung dưới đây là danh sách kiểm tra thủ công cho luồng phiên chơi, không phải báo cáo kết quả của các bộ test tự động.
 
-\subsection{Kịch bản kiểm thử chức năng}
+\subsection{Danh sách kiểm tra thủ công}
 \label{subsec:test_cases}
 \begin{itemize}
-    \item TC01 – Khởi động ứng dụng:\\
-    Kiểm tra WordSprint.exe chạy, WebEngineView tải URL đúng (dev hoặc tĩnh).
-    \item TC02 – Bắt đầu trò chơi: Người dùng nhấn nút "Start", frontend gửi startGame. Backend trả về puzzle đầu tiên và thời gian giới hạn.
-    \item TC03 – Kiểm tra đáp án đúng: Nhập đáp án đúng, backend trả về correct=true và cập nhật điểm theo \eqref{eq:score}.
-    \item TC04 – Kiểm tra đáp án sai: Nhập đáp án sai, backend trả về correct=false, điểm không thay đổi, thời gian giảm.
-    \item TC05 – Hết thời gian: Khi đồng hồ đếm ngược tới 0, backend gửi gameOver và lưu hồ sơ.
-    \item TC06 – Lưu và tải hồ sơ: Kiểm tra việc ghi/đọc file JSON trong data/profiles.
-    \item TC07 – Xây dựng release: Chạy bản release, xác nhận frontend được tải từ frontend/dist.
+    \item Khởi chạy ứng dụng và xác nhận danh sách hồ sơ, tiến độ màn cùng bảng xếp hạng được nạp từ dữ liệu cục bộ.
+    \item Chọn một màn đã mở khóa; xác nhận màn chơi hiển thị đúng chủ đề, cấp độ, câu hỏi, thời lượng và tài nguyên hình ảnh/audio.
+    \item Thử câu trả lời đúng và sai; xác nhận phản hồi, điểm số và chuỗi trả lời thay đổi phù hợp.
+    \item Tạm dừng rồi tiếp tục màn chơi; xác nhận thời gian còn lại được giữ và đếm ngược trước khi đồng hồ chạy lại.
+    \item Hoàn thành toàn bộ câu hỏi hoặc chờ hết giờ; xác nhận màn kết quả hiển thị đúng điểm/thời gian, sau đó kiểm tra kết quả trong hồ sơ và bảng xếp hạng.
+    \item Đạt điểm yêu cầu của màn; tải lại tiến độ và xác nhận màn tiếp theo được mở khóa.
 \end{itemize}
 
-\subsection{Kết quả kiểm thử thực tế}
+\subsection{Giới hạn xác nhận}
 \label{subsec:test_results}
-\begin{xltabular}{\textwidth}{|L{4.5cm}|C{3.0cm}|Y|}
-\caption{Bảng tổng hợp kết quả kiểm thử}
-\label{tab:test_results}
-\\
-\hline
-\thcell{Kịch bản} & \thcell{Kết quả} & \thcell{Ghi chú} \\ \hline
-\endfirsthead
-\hline
-\thcell{Kịch bản} & \thcell{Kết quả} & \thcell{Ghi chú} \\ \hline
-\endhead
-TC01 – Khởi động & Thành công & URL đúng (dev) \\ \hline
-TC02 – Bắt đầu trò chơi & Thành công & Puzzle nhận được qua WebChannel \\ \hline
-TC03 – Đáp án đúng & Thành công & Điểm tăng, thời gian giảm \eqref{eq:score} \\ \hline
-TC04 – Đáp án sai & Thành công & Không tăng điểm, thông báo lỗi \\ \hline
-TC05 – Hết thời gian & Thành công & Gửi gameOver, lưu hồ sơ JSON \\ \hline
-TC06 – Lưu/ tải hồ sơ & Thành công & File JSON hợp lệ, không lỗi parse \\ \hline
-TC07 – Release build & Thành công & Frontend tĩnh được hiển thị \\ \hline
-\end{xltabular}
-Tất cả các kịch bản đều vượt qua, chứng minh tính ổn định của kiến trúc kết nối WebChannel và quá trình biên dịch.
+Hiện không còn tệp test tự động để chạy CTest hoặc các kiểm thử view model. Danh sách trên nêu những hành vi cần xác minh trực tiếp trong ứng dụng; chưa nên xem đây là bằng chứng rằng toàn bộ trường hợp đã được kiểm thử hoặc đều đạt.
 
-% -------------------------------------------------
-% Kết luận triển khai
-% -------------------------------------------------
 \section{Kết luận triển khai}
 \label{sec:implementation_conclusion}
-Quá trình triển khai WordSprint kết hợp CMake/Qt cho phần backend và Vite/React cho phần frontend đã đạt được mục tiêu:
+Quá trình triển khai WordSprint kết hợp CMake/Qt cho backend và Vite/React cho frontend đã tạo ra ứng dụng desktop có dữ liệu lưu cục bộ:
 \begin{itemize}
     \item Quản lý nguồn và phụ thuộc một cách nhất quán qua CMake.
     \item Nhúng ứng dụng web trong Qt WebEngineView, cho phép giao tiếp hai chiều qua WebChannel.
-    \item Kiểm thử toàn diện từ cấp độ unit đến end‑to‑end, đảm bảo chức năng cốt lõi và xử lý ngoại lệ.
-    \item Kiến trúc mở rộng: các lớp puzzle mới có thể được thêm bằng mẫu Factory mà không thay đổi giao diện.
+    \item Frontend quản lý câu hỏi và trạng thái phiên; backend cung cấp dữ liệu màn, xác thực yêu cầu hoàn tất và lưu kết quả trong SQLite.
+    \item Sau khi các tệp test tự động được loại khỏi dự án, việc xác minh chức năng cần dựa trên kiểm tra thủ công theo các luồng chính.
 \end{itemize}
-Với quy trình build và thử nghiệm đã được chuẩn hoá, dự án sẵn sàng cho việc đóng gói và phát hành trên nền Windows.
+Với ranh giới trách nhiệm này, mỗi phiên chơi được thực hiện ở frontend trong khi hồ sơ, tiến độ và kết quả được lưu bền vững ở backend.
 
 

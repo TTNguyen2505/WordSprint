@@ -1,27 +1,27 @@
 \chapter{Thiết kế hệ thống}
 \label{chap:system_design}
 
-Chương này mô tả thiết kế của phiên bản WordSprint hiện tại. Ứng dụng là phần mềm desktop chạy cục bộ: giao diện React được hiển thị trong Qt WebEngine, các thao tác dữ liệu được gọi qua Qt WebChannel và SQLite lưu trạng thái lâu dài. Các chức năng chưa được triển khai được phân biệt rõ với phạm vi đang hoạt động.
+Chương này mô tả thiết kế của phiên bản WordSprint hiện tại. Ứng dụng là phần mềm desktop chạy cục bộ: giao diện React được hiển thị trong Qt WebEngine, các thao tác dữ liệu được gọi qua Qt WebChannel và SQLite lưu trạng thái lâu dài. Việc phân tách giao diện, tích hợp và lưu trữ được trình bày như một quyết định kiến trúc của hệ thống \cite{bass2021,sommerville2015}. Các chức năng chưa được triển khai được phân biệt rõ với phạm vi đang hoạt động.
 
 \section{Phạm vi chức năng và tác nhân}
 \label{sec:system_scope}
-Người chơi là tác nhân duy nhất tương tác trực tiếp với hệ thống. Các chức năng đã được nối với dữ liệu backend gồm quản lý hồ sơ cơ bản, xem tiến độ màn chơi, chơi màn giải đố có giới hạn thời gian, lưu kết quả, tùy chỉnh âm thanh và xem bảng xếp hạng. Bảng~\ref{tab:implemented_scope} phân biệt các chức năng hiện có với các giới hạn của phiên bản.
+Người chơi là tác nhân duy nhất tương tác trực tiếp với hệ thống. Các chức năng đã được nối với dữ liệu backend gồm quản lý hồ sơ cơ bản, xem tiến độ màn chơi, chơi màn giải đố có giới hạn thời gian, lưu kết quả, tùy chỉnh âm thanh và xem bảng xếp hạng. Bảng~\ref{tab:implemented_scope} tóm tắt các chức năng chính của hệ thống.
 
-\begin{xltabular}{\textwidth}{|L{3.4cm}|Y|Y|}
+\begin{xltabular}{\textwidth}{|L{3.4cm}|Y|}
 \caption{Phạm vi chức năng đang được triển khai}
 \label{tab:implemented_scope}
 \\
 \hline
-\thcell{Nghiệp vụ} & \thcell{Hành vi hiện có} & \thcell{Giới hạn hiện tại} \\ \hline
+\thcell{Nghiệp vụ} & \thcell{Hành vi hiện có} \\ \hline
 \endfirsthead
 \hline
-\thcell{Nghiệp vụ} & \thcell{Hành vi hiện có} & \thcell{Giới hạn hiện tại} \\ \hline
+\thcell{Nghiệp vụ} & \thcell{Hành vi hiện có} \\ \hline
 \endhead
-Hồ sơ người chơi & Tạo hồ sơ, chọn hồ sơ đang dùng và tải tiến độ từ SQLite. & Chưa có chức năng xóa hồ sơ; nếu chưa có hồ sơ, giao diện yêu cầu tạo hồ sơ trước khi vào menu. \\ \hline
-Tiến độ màn chơi & Hiển thị các màn theo chủ đề và cấp độ; phân biệt màn đã vượt qua, đang mở và đang khóa. & Các màn và từ vựng có thể chơi phụ thuộc dữ liệu được nạp trong cơ sở dữ liệu. \\ \hline
-Phiên giải đố & Bắt đầu từ một màn đã mở khóa; chơi các dạng xáo trộn chữ, điền khuyết và nghe audio; có đồng hồ, tạm dừng, tiếp tục và kết quả. & Một số lựa chọn menu như Help, Exit và lối vào Gameplay tổng quát hiện hiển thị thông báo chưa khả dụng. \\ \hline
-Thiết lập âm thanh & Lưu riêng trạng thái bật/tắt và âm lượng nhạc nền, hiệu ứng cho từng hồ sơ. & Chỉ lưu các tùy chọn âm thanh đã khai báo trong hồ sơ; không có dịch vụ đồng bộ từ xa. \\ \hline
-Bảng xếp hạng & Xem tối đa 10 kết quả theo màn hoặc xếp hạng tổng hợp từ kết quả tốt nhất của từng màn. & Số dòng giới hạn ở Top 10; bảng theo màn xếp hạng từng lượt chơi. \\ \hline
+Hồ sơ người chơi & Tạo hồ sơ, chọn hồ sơ đang dùng và tải tiến độ từ SQLite. \\ \hline
+Tiến độ màn chơi & Hiển thị các màn theo chủ đề và cấp độ; phân biệt màn đã vượt qua, đang mở và đang khóa. \\ \hline
+Phiên giải đố & Bắt đầu từ một màn đã mở khóa; chơi các dạng xáo trộn chữ, điền khuyết và nghe audio; có đồng hồ, tạm dừng, tiếp tục và kết quả. \\ \hline
+Thiết lập âm thanh & Lưu riêng trạng thái bật/tắt và âm lượng nhạc nền, hiệu ứng cho từng hồ sơ. \\ \hline
+Bảng xếp hạng & Xem tối đa 10 kết quả theo màn hoặc xếp hạng tổng hợp từ kết quả tốt nhất của từng màn. \\ \hline
 \end{xltabular}
 
 \begin{figure}[!ht]
@@ -35,7 +35,7 @@ Hệ thống không có tài khoản mạng, máy chủ ứng dụng hay API HTT
 
 \section{Thiết kế thành phần và giao tiếp}
 \label{sec:component_design}
-Các thành phần được tách theo nơi chịu trách nhiệm thực thi. Frontend điều khiển giao diện và trạng thái phiên chơi; backend cung cấp các thao tác dữ liệu bền vững; SQLite lưu các bảng nghiệp vụ.
+Các thành phần được tách theo nơi chịu trách nhiệm thực thi. Frontend điều khiển giao diện và trạng thái phiên chơi; backend cung cấp các thao tác dữ liệu bền vững; SQLite lưu các bảng nghiệp vụ. Hình~\ref{fig:system_design} minh họa các tầng và đường giao tiếp chính giữa những thành phần này.
 
 \begin{xltabular}{\textwidth}{|L{3.3cm}|Y|Y|}
 \caption{Thành phần và trách nhiệm trong thiết kế}
@@ -70,9 +70,10 @@ Frontend gọi bridge qua dịch vụ qtBridge. Mỗi yêu cầu được tuần
 
 Phản hồi thành công chứa cấu hình màn chơi như cefrLevel, timeLimit, passScore và danh sách words. Mỗi từ bao gồm đáp án gốc, đường dẫn hình gợi ý và thông tin audio nếu tài nguyên tương ứng tồn tại. Lỗi, chẳng hạn màn bị khóa, được trả thành phản hồi status: error; frontend chuyển thông điệp này thành trạng thái lỗi để hiển thị.
 
+\FloatBarrier
 \subsection{Mô hình lớp khái niệm}
 \label{subsec:conceptual_class_model}
-Hình~\ref{fig:class_diagram} lưu lại mô hình lớp khái niệm trong bộ tài liệu thiết kế. Các lớp GameSession và PuzzleQuestion cùng các lớp câu đố kế thừa trong hình không phải cấu trúc backend hiện hành: phiên chơi và việc sinh/kiểm tra câu hỏi hiện do view model JavaScript đảm nhận. Backend thực tế dùng BridgeController, các repository và các cấu trúc dữ liệu/DTO được mô tả trong Chương~\ref{chap:system_architecture}.
+Hình~\ref{fig:class_diagram} lưu lại mô hình lớp khái niệm trong bộ tài liệu thiết kế, sử dụng cách biểu diễn UML chuẩn hóa \cite{omgUml251}. Các lớp GameSession và PuzzleQuestion cùng các lớp câu đố kế thừa trong hình không phải cấu trúc backend hiện hành: phiên chơi và việc sinh/kiểm tra câu hỏi hiện do view model JavaScript đảm nhận. Backend thực tế dùng BridgeController, các repository và các cấu trúc dữ liệu/DTO được mô tả trong Chương~\ref{chap:system_architecture}.
 
 \begin{figure}[!ht]
     \centering
@@ -81,6 +82,7 @@ Hình~\ref{fig:class_diagram} lưu lại mô hình lớp khái niệm trong bộ
     \label{fig:class_diagram}
 \end{figure}
 
+\FloatBarrier
 \section{Thiết kế luồng nghiệp vụ}
 \label{sec:interaction_design}
 
@@ -93,6 +95,7 @@ Hình~\ref{fig:class_diagram} lưu lại mô hình lớp khái niệm trong bộ
     \item Menu hiển thị điểm tổng, tiến độ và bản đồ màn của hồ sơ đang chọn. Các thiết lập âm thanh được ghi riêng theo userId thông qua updateAudio.
 \end{enumerate}
 
+\FloatBarrier
 \subsection{Bắt đầu một màn chơi}
 \label{subsec:seq_start_stage}
 Quá trình khởi tạo màn chơi được chia giữa backend và frontend:
@@ -113,6 +116,7 @@ Hình~\ref{fig:seq_start_stage} là sơ đồ tuần tự thiết kế khái ni�
     \label{fig:seq_start_stage}
 \end{figure}
 
+\FloatBarrier
 \subsection{Trả lời và lưu kết quả}
 \label{subsec:seq_complete_stage}
 Trong khi chơi, frontend đối chiếu câu trả lời sau khi loại khoảng trắng đầu/cuối và không phân biệt chữ hoa/chữ thường. Câu sai đặt lại chuỗi đúng liên tiếp và hiển thị phản hồi lỗi; câu đúng đánh dấu câu đã giải, cộng điểm và chuyển tới câu chưa giải tiếp theo. Người chơi có thể tạm dừng và tiếp tục; thao tác tiếp tục có đếm ngược ngắn trước khi timer chạy lại.
@@ -130,6 +134,7 @@ Hình~\ref{fig:seq_complete_stage} cũng là sơ đồ tuần tự khái niệm,
     \label{fig:seq_complete_stage}
 \end{figure}
 
+\FloatBarrier
 \subsection{Bảng xếp hạng}
 \label{subsec:leaderboard_design}
 Với bảng xếp hạng theo màn, RecordRepository lấy tối đa 10 bản ghi, sắp xếp theo điểm giảm dần, thời gian hoàn thành tăng dần, thời điểm chơi và mã bản ghi. Bảng này phản ánh các lần chơi, không chỉ một kết quả cho mỗi người dùng.
@@ -138,7 +143,7 @@ Với bảng tổng thể, backend chọn kết quả tốt nhất của từng 
 
 \section{Thiết kế cơ sở dữ liệu}
 \label{sec:database_design}
-SQLite lưu dữ liệu bền vững trong năm bảng. Phiên chơi đang diễn ra, đáp án hiện tại, dạng câu hỏi, timer và streak chỉ tồn tại trong trạng thái frontend; không có bảng phiên chơi hay bảng tiến độ riêng. Kết quả tốt nhất, trạng thái vượt màn và tiến độ được tổng hợp từ stage\_records.
+SQLite lưu dữ liệu bền vững trong năm bảng; mô hình quan hệ và truy vấn dữ liệu tuân theo các nguyên tắc cơ bản của hệ quản trị cơ sở dữ liệu quan hệ \cite{silberschatz2019}. Phiên chơi đang diễn ra, đáp án hiện tại, dạng câu hỏi, timer và streak chỉ tồn tại trong trạng thái frontend; không có bảng phiên chơi hay bảng tiến độ riêng. Kết quả tốt nhất, trạng thái vượt màn và tiến độ được tổng hợp từ stage\_records.
 
 \subsection{Thực thể và quan hệ}
 \label{subsec:erd}
@@ -288,14 +293,14 @@ C2 & Chưa có màn trong dữ liệu seed. & 35 điểm; ẩn khoảng 65\% ch�
 Sau khi backend trả về các từ ngẫu nhiên cho màn chơi, frontend phân phối ba dạng câu hỏi theo một túi dạng câu hỏi được cân bằng gần đều. Khi số lượng từ không chia hết cho ba, các dạng còn dư được xáo trộn trước khi gán. Dạng nghe chỉ được gán cho từ có audio hợp lệ; các vị trí nghe không thể sử dụng được chuyển sang dạng chữ.
 
 \begin{itemize}
-    \item \textbf{Scramble:} Xáo trộn riêng các chuỗi chữ cái, giữ nguyên khoảng trắng và ký tự không phải chữ. Nếu kết quả tình cờ giống từ gốc và có thể tạo thứ tự khác, frontend đổi vị trí hai chữ cái khác nhau.
-    \item \textbf{Fill in the Blank:} Chọn các chữ cái cần ẩn dựa trên số chữ cái trong từ và tỷ lệ của cấp CEFR. Số lượng ký tự ẩn được giới hạn trong khoảng từ một đến tối đa một ít hơn tổng số chữ cái:
+    \item Scramble: Xáo trộn riêng các chuỗi chữ cái, giữ nguyên khoảng trắng và ký tự không phải chữ. Nếu kết quả tình cờ giống từ gốc và có thể tạo thứ tự khác, frontend đổi vị trí hai chữ cái khác nhau.
+    \item Fill in the Blank: Chọn các chữ cái cần ẩn dựa trên số chữ cái trong từ và tỷ lệ của cấp CEFR. Số lượng ký tự ẩn được giới hạn trong khoảng từ một đến tối đa một ít hơn tổng số chữ cái:
     \begin{equation}
     \label{eq:hidden_count}
     H = \min\left(L-1,\max\left(1,\operatorname{round}(Lr)\right)\right)
     \end{equation}
     trong đó $L$ là số chữ cái và $r$ lần lượt là $0{,}35$, $0{,}50$ hoặc $0{,}65$. Với A1 và A2, vị trí chữ cái đầu tiên không nằm trong tập vị trí được chọn để ẩn.
-    \item \textbf{Audio:} Từ chỉ được dùng nếu tài nguyên audio đã được xác nhận. Audio được tự động phát một lần khi câu hỏi được mở; người chơi còn số lượt nghe lại thủ công theo cấp độ trong Bảng~\ref{tab:stage_structure}. Hình gợi ý vẫn được dùng trong màn audio hiện tại.
+    \item Audio: Từ chỉ được dùng nếu tài nguyên audio đã được xác nhận. Audio được tự động phát một lần khi câu hỏi được mở; người chơi còn số lượt nghe lại thủ công theo cấp độ trong Bảng~\ref{tab:stage_structure}. Hình gợi ý vẫn được dùng trong màn audio hiện tại.
 \end{itemize}
 
 Đáp án được so sánh sau khi bỏ khoảng trắng ở hai đầu và chuẩn hóa chữ hoa/thường. Trả lời sai không trừ điểm trực tiếp, nhưng đưa streak về 0; trả lời đúng tăng streak và ghi nhận câu đã giải. Người chơi có thể chuyển giữa các câu chưa giải; khi rời một câu chưa giải, streak hiện tại được đặt lại.
@@ -340,4 +345,4 @@ trong đó $u$ là một hồ sơ và $s$ là một màn có kết quả của h
 
 \section{Tóm tắt thiết kế}
 \label{sec:design_summary}
-Thiết kế hiện tại đặt logic tương tác và tính điểm trong frontend, còn backend quản lý truy vấn dữ liệu, kiểm tra trạng thái màn và lưu kết quả trong SQLite. Mô hình dữ liệu gồm năm bảng và dùng lịch sử kết quả để tổng hợp tiến độ; các phiên chơi không được lưu từng câu hỏi. Cấu trúc này đáp ứng luồng chơi cục bộ hiện có, đồng thời làm rõ những giới hạn cần tính đến khi mở rộng sang đồng bộ dữ liệu, xác minh điểm tập trung hoặc bổ sung các màn C1/C2.
+Thiết kế hiện tại đặt logic tương tác và tính điểm trong frontend, còn backend quản lý truy vấn dữ liệu, kiểm tra trạng thái màn và lưu kết quả trong SQLite. Mô hình dữ liệu gồm năm bảng và dùng lịch sử kết quả để tổng hợp tiến độ; các phiên chơi không được lưu từng câu hỏi. Cấu trúc này đáp ứng luồng chơi cục bộ hiện có, đồng thời làm rõ những giới hạn cần tính đến khi mở rộng sang đồng bộ dữ liệu.

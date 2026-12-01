@@ -8,11 +8,11 @@
 
 \subsection{Thực trạng học từ vựng tiếng Anh}
 \label{subsec:current_situation}
-Các ứng dụng học tiếng Anh hiện nay đã bão hòa về mặt ý tưởng. Đề tài chọn bài toán giải đố từ vựng quen thuộc làm môi trường thực hành kỹ thuật phần mềm, không đặt nặng tính đột phá thương mại. Việc lồng ghép ôn tập từ vựng theo khung CEFR (A1–C2) vào các màn chơi giải đố tính giờ tạo ra môi trường phù hợp để vận dụng các kỹ thuật cốt lõi của lập trình hướng đối tượng: đóng gói, kế thừa, đa hình, trừu tượng và các mẫu thiết kế.
+Các ứng dụng học tiếng Anh hiện nay đã bão hòa về mặt ý tưởng. Đề tài chọn bài toán giải đố từ vựng quen thuộc làm môi trường thực hành kỹ thuật phần mềm, không đặt nặng tính đột phá thương mại. Việc lồng ghép ôn tập từ vựng theo khung CEFR (A1--C2) vào các màn chơi tính giờ dựa trên các mức năng lực của Hội đồng châu Âu \cite{coe2020}; các hoạt động luyện tập từ vựng là cơ sở tham khảo cho thiết kế học tập \cite{nation2022}.
 
 \subsection{Bài toán đặt ra và định hướng giải quyết}
 \label{subsec:problem_solution}
-Từ những hạn chế trên kết hợp với mục tiêu vận dụng kiến thức môn Lập trình hướng đối tượng vào một sản phẩm phần mềm hoàn chỉnh, đề tài hướng tới việc xây dựng một trò chơi giải đố từ vựng tiếng Anh trên máy tính. Trò chơi lồng ghép quá trình ôn luyện từ vựng theo khung tham chiếu trình độ châu Âu (CEFR từ bậc A1 đến C2) vào các màn chơi giải đố tính giờ, giúp người học chủ động ghi nhớ mặt chữ, luyện nghe phát âm và rèn luyện phản xạ gõ phím thông qua trải nghiệm tương tác trực quan.
+Từ những hạn chế trên kết hợp với mục tiêu vận dụng kiến thức môn Lập trình hướng đối tượng vào một sản phẩm phần mềm hoàn chỉnh, đề tài hướng tới việc xây dựng một trò chơi giải đố từ vựng tiếng Anh trên máy tính. Trò chơi lồng ghép quá trình ôn luyện từ vựng theo khung tham chiếu trình độ châu Âu (CEFR từ bậc A1 đến C2) vào các màn chơi giải đố tính giờ, giúp người học chủ động ghi nhớ mặt chữ, luyện nghe phát âm và rèn luyện phản xạ gõ phím thông qua trải nghiệm tương tác trực quan \cite{coe2020,nation2022}.
 
 \section{Mục tiêu và phạm vi đề tài}
 \label{sec:objectives_and_scope}
@@ -23,7 +23,7 @@ Từ những hạn chế trên kết hợp với mục tiêu vận dụng kiến
 Đề tài hướng tới hai nhóm mục tiêu chính về trải nghiệm học tập và kỹ thuật lập trình:
 \begin{itemize}
     \item Về trải nghiệm học tập: Giúp người chơi ghi nhớ chủ động cấu trúc chính tả của từ vựng theo từng chủ đề quen thuộc; rèn luyện tư duy suy luận thông qua hình ảnh và ngữ cảnh gợi ý dưới áp lực đồng hồ đếm ngược; nâng cao khả năng nghe phát âm kết hợp tốc độ gõ phím chính xác; tạo động lực luyện tập thông qua cơ chế mở khóa màn chơi tuần tự và bảng xếp hạng thành tích.
-    \item Về kỹ thuật phần mềm: Vận dụng bài bản quy trình phân tích và thiết kế hướng đối tượng bằng hệ thống sơ đồ UML; hiện thực hóa đầy đủ các kỹ thuật cốt lõi của lập trình hướng đối tượng gồm tính đóng gói, tính kế thừa, tính đa hình, tính trừu tượng và các mẫu thiết kế vào việc xây dựng tầng xử lý nghiệp vụ trò chơi, kết hợp với giao diện hiện đại trên nền tảng máy tính.
+    \item Về kỹ thuật phần mềm: Vận dụng quy trình phân tích và thiết kế hướng đối tượng bằng hệ thống sơ đồ UML; áp dụng các khái niệm lập trình hướng đối tượng vào việc xây dựng tầng xử lý nghiệp vụ trò chơi, kết hợp với giao diện trên nền tảng máy tính \cite{sommerville2015,omgUml251}.
 \end{itemize}
 
 \subsection{Đối tượng sử dụng và phạm vi triển khai}
@@ -132,6 +132,6 @@ Ngoài phần mở đầu, phần kết luận và phụ lục phân công công
 \begin{itemize}
     \item Chương 1 -- Khảo sát \& Phân tích yêu cầu nghiệp vụ: Trình bày khái quát thực trạng học từ vựng tiếng Anh, bài toán đặt ra, mục tiêu và phạm vi đề tài, phân tích chi tiết các yêu cầu nghiệp vụ của trò chơi cùng các yêu cầu phi chức năng và công nghệ triển khai.
     \item Chương 2 -- Thiết kế hệ thống \& Biểu đồ UML: Trình bày mô hình hóa chức năng thông qua sơ đồ Use Case kèm bảng đặc tả kịch bản, sơ đồ tuần tự Sequence Diagram cho các luồng nghiệp vụ chính, sơ đồ lớp Class Diagram phân tầng, mô hình cơ sở dữ liệu quan hệ ERD, đặc tả giao tiếp giữa giao diện và tầng xử lý C++ cùng thiết kế luồng trải nghiệm người dùng.
-    \item Chương 3 -- Cài đặt chi tiết \& Kỹ thuật OOP C++: Trình bày kiến trúc tổ chức mã nguồn và minh họa chi tiết việc áp dụng các tính chất của lập trình hướng đối tượng, kỹ thuật nạp chồng toán tử và các mẫu thiết kế vào từng thành phần của trò chơi.
+    \item Chương 3 -- Nền tảng công nghệ và cấu trúc hệ thống: Trình bày công nghệ sử dụng, tổ chức mã nguồn, kiến trúc tổng thể, phân định trách nhiệm giữa frontend và backend, các luồng giao tiếp cùng mô hình và cách lưu trữ dữ liệu.
     \item Chương 4 -- Thử nghiệm kiểm thử \& Đánh giá kết quả: Xây dựng bộ kịch bản kiểm thử chức năng bao phủ các tình huống nghiệp vụ và trường hợp biên, đánh giá mức độ hoàn thiện của ứng dụng so với yêu cầu đặt ra và nêu hướng phát triển mở rộng.
 \end{itemize}

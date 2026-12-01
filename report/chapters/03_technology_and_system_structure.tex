@@ -1,8 +1,8 @@
 %! 
-% @file 03_system_architecture.tex
+% @file 03_technology_and_system_structure.tex
 % @brief System architecture chapter for WordSprint report.
 
-\chapter{Kiến trúc hệ thống}
+\chapter{Nền tảng công nghệ và cấu trúc hệ thống}
 \label{chap:system_architecture}
 
 \section{Môi trường phát triển và tổ chức dự án}
@@ -10,7 +10,7 @@
 
 \subsection{Công nghệ sử dụng}
 \label{subsec:tools_and_environment}
-WordSprint là ứng dụng desktop lai: Qt/C++ cung cấp tiến trình ứng dụng và truy cập dữ liệu cục bộ, trong khi giao diện được xây dựng như một ứng dụng React chạy trong Qt WebEngine. Bảng~\ref{tab:tools_and_libraries} tổng hợp các công nghệ chính theo cấu hình hiện tại của dự án.
+WordSprint là ứng dụng desktop lai: Qt/C++ cung cấp tiến trình ứng dụng và truy cập dữ liệu cục bộ, trong khi giao diện được xây dựng như một ứng dụng React chạy trong Qt WebEngine. Bảng~\ref{tab:tools_and_libraries} tổng hợp các công nghệ chính theo cấu hình hiện tại của dự án. C++20 là phiên bản ngôn ngữ được dùng trong backend; các khái niệm của chuẩn này được trình bày trong tài liệu của Stroustrup \cite{stroustrup2022}.
 
 \begin{xltabular}{\textwidth}{|L{3.4cm}|L{3.7cm}|Y|}
 \caption{Công nghệ và vai trò trong dự án WordSprint}
@@ -63,7 +63,7 @@ Mã nguồn backend được chia thành bộ điều khiển, lớp khởi tạ
 
 \subsection{Build và chế độ chạy}
 \label{subsec:integration_and_build_flow}
-Vite tạo giao diện tĩnh tại frontend/dist. Trong cấu hình desktop, CMake thêm các tệp này vào tài nguyên ứng dụng dưới tiền tố /dist; các tài nguyên đa phương tiện được thêm dưới tiền tố /storage. Vì vậy, bản phát hành có thể nạp giao diện và tài nguyên từ ứng dụng Qt mà không cần một máy chủ web từ xa.
+Vite tạo giao diện tĩnh tại frontend/dist theo quy trình build được tài liệu Vite mô tả; CMake quản lý việc cấu hình và đóng gói các thành phần native theo tài liệu chính thức của công cụ \cite{viteDocs,cmakeDocs}. Trong cấu hình desktop, CMake thêm các tệp này vào tài nguyên ứng dụng dưới tiền tố /dist; các tài nguyên đa phương tiện được thêm dưới tiền tố /storage. Vì vậy, bản phát hành có thể nạp giao diện và tài nguyên từ ứng dụng Qt mà không cần một máy chủ web từ xa.
 
 Trong chế độ phát triển, ứng dụng Qt có thể nạp giao diện từ máy chủ Vite tại http://localhost:5173, mặc định khi dùng tùy chọn --debug. Tùy chọn --url cho phép chỉ định URL giao diện khác. Frontend cũng chạy được riêng trong trình duyệt để phát triển giao diện, nhưng các chức năng cần dữ liệu backend phụ thuộc vào Qt WebChannel và do đó cần được kiểm tra trong ứng dụng desktop.
 
@@ -71,7 +71,7 @@ Mã nguồn báo cáo được biên dịch độc lập với ứng dụng bằ
 
 \section{Kiến trúc tổng thể}
 \label{sec:overall_architecture}
-WordSprint chạy như một tiến trình desktop duy nhất, không triển khai backend dạng máy chủ hay dịch vụ HTTP riêng. Qt Quick tạo cửa sổ và hiển thị frontend bằng WebEngineView; Qt WebChannel đăng ký đối tượng BridgeController để JavaScript gọi các phương thức C++ đã công bố. Backend truy cập SQLite cục bộ thông qua các repository. Phân chia trách nhiệm giữa các tầng được tóm tắt trong Bảng~\ref{tab:architecture_layers}.
+WordSprint chạy như một tiến trình desktop duy nhất, không triển khai backend dạng máy chủ hay dịch vụ HTTP riêng. Qt Quick tạo cửa sổ và hiển thị frontend bằng WebEngineView; Qt WebChannel đăng ký đối tượng BridgeController để JavaScript gọi các phương thức C++ đã công bố. Backend truy cập SQLite cục bộ thông qua các repository. Cách phân ranh giới và mô tả các tầng tham khảo các nguyên tắc kiến trúc phần mềm \cite{bass2021,sommerville2015}; cấu hình cụ thể được tóm tắt trong Bảng~\ref{tab:architecture_layers}.
 
 \begin{xltabular}{\textwidth}{|L{3.7cm}|Y|}
 \caption{Các tầng kiến trúc WordSprint}
@@ -180,7 +180,7 @@ WordSprint sử dụng SQLite cục bộ với năm bảng quan hệ được kh
 
 Các khóa ngoại liên kết màn chơi với chủ đề, bản ghi với người dùng và màn chơi, đồng thời bật kiểm tra khóa ngoại trên kết nối SQLite. Lịch sử các lần chơi được giữ trong stage\_records; điểm tốt nhất và trạng thái vượt màn được suy ra từ những bản ghi này, không lưu trong một bảng tiến độ riêng. Bảng xếp hạng theo màn sắp xếp theo điểm giảm dần rồi thời gian hoàn thành tăng dần; bảng tổng hợp sử dụng kết quả tốt nhất của từng người dùng trên từng màn.
 
-Tệp cơ sở dữ liệu được đặt trong thư mục dữ liệu ứng dụng của hệ điều hành. Schema và dữ liệu khởi tạo được quản lý bằng các tệp SQL trong backend. Tệp âm thanh và hình ảnh nằm ngoài SQLite và được nhúng thành tài nguyên Qt dưới qrc:/storage; frontend đã build được nhúng dưới qrc:/dist.
+Tệp cơ sở dữ liệu được đặt trong thư mục dữ liệu ứng dụng của hệ điều hành. Schema và dữ liệu khởi tạo được quản lý bằng các tệp SQL trong backend; SQLite cung cấp định dạng lưu trữ nhúng phù hợp với mô hình ứng dụng cục bộ này \cite{silberschatz2019,sqliteDocs}. Tệp âm thanh và hình ảnh nằm ngoài SQLite và được nhúng thành tài nguyên Qt dưới qrc:/storage; frontend đã build được nhúng dưới qrc:/dist.
 
 \section{Kết luận}
 \label{sec:architecture_conclusion}
