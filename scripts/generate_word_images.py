@@ -62,6 +62,9 @@ SCENES = {
     "acknowledge": "a person nods to show they recognize a friend's contribution",
     "recommend": "a librarian recommends a book to a reader",
     "compromise": "two people sitting across a table shake hands and smile after reaching an agreement",
+    "embedded": "a small computer chip sits embedded on a green circuit board",
+    "large": "a large blue block stands beside a smaller red block to show their different sizes",
+    "meat": "a cooked steak served on a plate with vegetables",
 }
 
 
