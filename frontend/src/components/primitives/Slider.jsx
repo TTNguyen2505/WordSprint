@@ -3,11 +3,11 @@ import { twMerge } from "tailwind-merge";
 import Toggle from "./Toggle";
 
 function Slider({
-    title = "Title",
+    title,
     enabled = true,
     onToggle,
     showToggle = true,
-    value = 50,
+    value,
     min = 0,
     max = 100,
     step = 1,

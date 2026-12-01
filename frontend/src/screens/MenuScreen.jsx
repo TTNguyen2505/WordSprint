@@ -12,8 +12,8 @@ import ScoreCard from "@/components/composite/ScoreCard";
 import StageCard from "@/components/composite/StageCard";
 
 function MenuScreen({
-    username = "TTNguyen2505",
-    score = 124850,
+    username,
+    score,
     stages,
     onSwitchProfile,
     onLeaderboard,
@@ -128,8 +128,6 @@ function MenuScreen({
                             key={stage.stageId}
                             {...stage}
                             className="shrink-0"
-                            imageSrc={stage.imageSrc ?? undefined}
-                            imageAlt={stage.imageAlt ?? ""}
                             onAction={
                                 onStageAction
                                     ? () => onStageAction(stage)

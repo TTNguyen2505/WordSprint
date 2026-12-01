@@ -6,7 +6,7 @@ import Button from "@/components/primitives/Button";
 
 function ScoreCard({
     label = "TOTAL SCORE",
-    score = 124850,
+    score,
     unit = "PTS",
     buttonLabel = "Leaderboard",
     onAction,

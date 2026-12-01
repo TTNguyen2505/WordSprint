@@ -8,7 +8,7 @@ const mergeModalTitleClasses = extendTailwindMerge({
     }
 });
 
-function ModalTitle({ title = "TITLE", children, as = "h2", id, className }) {
+function ModalTitle({ title, children, as = "h2", id, className }) {
     const Content = children ?? title;
     const Tag = as;
 

@@ -16,11 +16,11 @@ import {
 import { formatTime } from "@/utils/formatTime";
 
 function PlayScreen({
-    username = "Player_1",
+    username,
     stageId,
     userId,
-    topic = "SCHOOL",
-    level = "A1",
+    topic,
+    level,
     initialMusicEnabled = true,
     initialMusicVolume = 100,
     initialSoundEnabled = true,

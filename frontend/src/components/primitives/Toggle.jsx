@@ -1,12 +1,7 @@
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
-function Toggle({
-    enabled = false,
-    onChange,
-    className,
-    ariaLabel = "Toggle"
-}) {
+function Toggle({ enabled = false, onChange, className, ariaLabel }) {
     const isChecked = enabled;
 
     const trackBg = isChecked

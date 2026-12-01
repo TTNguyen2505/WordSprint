@@ -3,8 +3,8 @@ import { twMerge } from "tailwind-merge";
 import Tab from "./Tab";
 
 function Navigation({
-    items = ["Case 1", "Case 2", "Case 3", "Case 4", "Overall"],
-    activeTab = "Overall",
+    items = [],
+    activeTab,
     onChange,
     navigationRef,
     className

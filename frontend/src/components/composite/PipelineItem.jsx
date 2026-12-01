@@ -21,8 +21,8 @@ const statusStyles = {
 };
 
 function PipelineItem({
-    questionOrdinary = "Question 1",
-    status = "Solved",
+    questionOrdinary,
+    status = "Queued",
     state = "Default",
     onClick,
     className

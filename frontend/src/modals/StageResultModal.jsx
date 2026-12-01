@@ -10,35 +10,11 @@ import Modal from "@/components/primitives/Modal";
 import ModalTitle from "@/components/primitives/ModalTitle";
 import ProgressSummaryCard from "@/components/composite/ProgressSummaryCard";
 
-const mockResults = {
-    stageCleared: {
-        badge: "STAGE CLEARED",
-        stageTitle: "Stage 1: School",
-        solved: 8,
-        playTime: "8:00",
-        score: 450
-    },
-    campaignCleared: {
-        badge: "ALL STAGES CLEARED",
-        stageTitle: "Stage 5: School",
-        solved: 8,
-        playTime: "8:00",
-        score: 450
-    },
-    timeUp: {
-        badge: "TIME'S UP",
-        stageTitle: "Stage 1: School",
-        solved: 3,
-        playTime: "10:00",
-        score: 120
-    },
-    failed: {
-        badge: "STAGE NOT CLEARED",
-        stageTitle: "Stage 1: School",
-        solved: 0,
-        playTime: "0:00",
-        score: 0
-    }
+const badgeLabels = {
+    stageCleared: "STAGE CLEARED",
+    campaignCleared: "ALL STAGES CLEARED",
+    timeUp: "TIME'S UP",
+    failed: "STAGE NOT CLEARED"
 };
 
 function StageResultModal({
@@ -46,14 +22,13 @@ function StageResultModal({
     result = "stageCleared",
     stageTitle,
     solved,
-    total = 8,
+    total,
     playTime,
     score,
     rank,
     nextStageTitle,
-    nextStageLevel = "A2",
-    campaignScore = 5420,
-    unlockRequirement = 4,
+    nextStageLevel,
+    campaignScore,
     passScore,
     passed = result !== "timeUp" && result !== "failed",
     onClose,
@@ -63,7 +38,6 @@ function StageResultModal({
     onQuit
 }) {
     const titleId = useId();
-    const mock = mockResults[result];
     const isCampaignCleared = result === "campaignCleared";
     const canAdvance = passed && Boolean(onNextStage);
     const retryFirst = !passed;
@@ -79,10 +53,10 @@ function StageResultModal({
                         type={passed ? "Success" : "Danger"}
                         showIcon={false}
                     >
-                        {mock.badge}
+                        {badgeLabels[result]}
                     </Badge>
                     <ModalTitle id={titleId} className="uppercase">
-                        {stageTitle ?? mock.stageTitle}
+                        {stageTitle}
                     </ModalTitle>
                 </div>
             }
@@ -91,19 +65,19 @@ function StageResultModal({
                     <div className="flex w-full items-center justify-between gap-xs">
                         <InfoPill
                             label="Quiz Solved"
-                            value={`${solved ?? mock.solved}/${total}`}
+                            value={`${solved}/${total}`}
                             showLeadingIcon={false}
                             showTrailingIcon={false}
                         />
                         <InfoPill
                             label="Play time"
-                            value={playTime ?? mock.playTime}
+                            value={playTime}
                             showLeadingIcon={false}
                             showTrailingIcon={false}
                         />
                         <InfoPill
                             label="Score"
-                            value={score ?? mock.score}
+                            value={score}
                             showLeadingIcon={false}
                             showTrailingIcon={false}
                         />
@@ -119,9 +93,8 @@ function StageResultModal({
                     </div>
                     {!passed ? (
                         <p className="text-body-default text-center">
-                            {passScore != null
-                                ? `Score at least ${passScore} points to pass this stage.`
-                                : `Solve at least ${unlockRequirement} quizzes to unlock new stage`}
+                            {passScore != null &&
+                                `Score at least ${passScore} points to pass this stage.`}
                         </p>
                     ) : canAdvance || isCampaignCleared ? (
                         <ProgressSummaryCard

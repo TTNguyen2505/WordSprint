@@ -1,13 +1,7 @@
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
-function Tab({
-    label = "Segmented",
-    children,
-    active = false,
-    onClick,
-    className
-}) {
+function Tab({ label, children, active = false, onClick, className }) {
     const content = children ?? label;
 
     const baseClasses = clsx(

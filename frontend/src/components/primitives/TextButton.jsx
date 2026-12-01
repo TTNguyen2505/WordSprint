@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
 function TextButton({
-    label = "Label",
+    label,
     children,
     onClick,
     href,

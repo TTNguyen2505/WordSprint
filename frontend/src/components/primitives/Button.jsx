@@ -77,7 +77,7 @@ function ButtonIcon({ icon, size }) {
 
 function Button({
     className,
-    label = "Label",
+    label,
     leadingIcon,
     showLeadingIcon = true,
     showTrailingIcon = true,

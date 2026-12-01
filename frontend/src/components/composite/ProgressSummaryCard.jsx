@@ -29,15 +29,12 @@ function ProgressSummaryCard({
               eyebrow: "OVERALL PROGRESS",
               title: "All Stages Conquered!",
               metaLabel: "Campaign Score",
-              metaValue: "5420",
               badgeType: "Success"
           }
         : {
               badgeLabel: "AVAILABLE",
               eyebrow: "NEXT STAGE",
-              title: "Stage 2: Family",
               metaLabel: "Level",
-              metaValue: "A2",
               badgeType: "Highlight"
           };
 
