@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
-import sampleThumbnail from "@/assets/sample-stage-card-thumbnail.jpg";
 import BoltIcon from "@/assets/icons/bolt.svg?react";
 import CheckIcon from "@/assets/icons/check.svg?react";
 import LockIcon from "@/assets/icons/lock.svg?react";
@@ -11,13 +10,13 @@ import Badge from "@/components/primitives/Badge";
 import Button from "@/components/primitives/Button";
 
 function StageCard({
-    stageId = "STAGE ID",
+    stageId,
     status = "available",
     state = "default",
-    topic = "Topic",
-    level = "A1",
-    imageSrc = sampleThumbnail,
-    imageAlt = "Stage preview",
+    topic,
+    level,
+    imageSrc,
+    imageAlt = "",
     score = 0,
     onAction,
     className

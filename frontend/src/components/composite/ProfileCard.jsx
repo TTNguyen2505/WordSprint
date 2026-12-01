@@ -5,7 +5,7 @@ import UserIcon from "@/assets/icons/account.svg?react";
 
 function ProfileCard({
     label = "CURRENT PLAYER",
-    username = "TTNguyen2505",
+    username,
     actionLabel = "Switch Profile",
     onSwitchProfile,
     icon,

@@ -9,12 +9,6 @@ import Button from "@/components/primitives/Button";
 import QuizLetter from "./QuizLetter";
 import TextInput from "@/components/primitives/TextInput";
 
-const DEFAULT_LETTERS = {
-    scramble: ["U", "Q", "S", "E", "T", "O", "I", "N"],
-    "fill-blank": ["Q", "U", "", "S", "T", "", "O", "N"],
-    audio: Array(8).fill("")
-};
-
 function Quiz({
     mode = "scramble",
     badgeLabel,
@@ -32,8 +26,8 @@ function Quiz({
     onNext,
     hasNext = true,
     onPlaySound,
-    playsRemaining = 3,
-    maxPlays = 3,
+    playsRemaining,
+    maxPlays,
     instruction,
     disabled = false,
     answerDisabled = false,
@@ -48,7 +42,7 @@ function Quiz({
         badgeLabel ?? modeLabels[mode] ?? modeLabels.scramble;
     const [internalAnswer, setInternalAnswer] = useState(answer ?? "");
     const inputRef = useRef(null);
-    const effectiveLetters = letters ?? DEFAULT_LETTERS[mode] ?? [];
+    const effectiveLetters = letters ?? [];
     const currentInstruction =
         instruction ??
         {

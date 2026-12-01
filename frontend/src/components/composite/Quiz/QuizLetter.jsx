@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
 function QuizLetter({
-    letter = "L",
+    letter = "",
     blank = false,
     onClick,
     disabled = false,

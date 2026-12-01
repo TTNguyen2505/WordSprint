@@ -45,6 +45,7 @@ function CreateUserModal({ isOpen = true, onClose, onCreate }) {
                         className="w-[480px]"
                         title="Username"
                         placeholder="Enter your username"
+                        supportingText="Use 3–20 letters, numbers or underscores."
                         value={username}
                         onChange={(event) => {
                             setUsername(event.target.value);

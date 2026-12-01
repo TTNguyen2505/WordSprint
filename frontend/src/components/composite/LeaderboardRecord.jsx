@@ -14,10 +14,10 @@ function LeaderboardRecord({
     type,
     state = "Default",
     variant,
-    rank = "01",
-    playerName = "player_name",
-    score = "120,000",
-    playTime = "10:00",
+    rank,
+    playerName,
+    score,
+    playTime,
     badgeLabel,
     onClick,
     className
@@ -28,9 +28,9 @@ function LeaderboardRecord({
     const isActive = recordType === "Active";
     const isDefault = recordType === "Default";
     const isHover = state === "Hover";
-    const formattedRank = String(rank).padStart(2, "0");
+    const formattedRank = isHeader ? undefined : String(rank).padStart(2, "0");
     const formattedScore =
-        typeof score === "number" ? score.toLocaleString() : String(score);
+        typeof score === "number" ? score.toLocaleString() : score;
     const badgeText =
         badgeLabel ?? (isFirstRecord ? "CHAMPION" : isActive ? "YOU" : "");
     const badge =
@@ -114,7 +114,7 @@ function LeaderboardRecord({
                     className
                 )
             )}
-            data-rank={isHeader ? undefined : formattedRank}
+            data-rank={formattedRank}
             data-type={recordType}
             data-state={state}
         >

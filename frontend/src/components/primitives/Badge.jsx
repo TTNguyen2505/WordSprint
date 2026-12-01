@@ -3,7 +3,7 @@ import { twMerge } from "tailwind-merge";
 import PlayIcon from "@/assets/icons/play.svg?react";
 
 function Badge({
-    label = "BADGE TITLE",
+    label,
     children,
     variant = "default",
     type = "Default",

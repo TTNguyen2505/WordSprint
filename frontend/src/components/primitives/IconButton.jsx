@@ -22,7 +22,7 @@ function IconButton({
     size = "Small",
     state = "Default",
     onClick,
-    ariaLabel = "Action",
+    ariaLabel,
     className,
     type = "button"
 }) {

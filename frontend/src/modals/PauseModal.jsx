@@ -10,10 +10,10 @@ import ModalTitle from "@/components/primitives/ModalTitle";
 
 function PauseModal({
     isOpen = true,
-    solved = 3,
-    total = 8,
-    timeLeft = "8:00",
-    score = 450,
+    solved,
+    total,
+    timeLeft,
+    score,
     initialMusicEnabled = true,
     initialMusicVolume = 100,
     initialSoundEnabled = true,

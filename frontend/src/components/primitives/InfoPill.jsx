@@ -3,8 +3,8 @@ import { twMerge } from "tailwind-merge";
 import PlayIcon from "@/assets/icons/play.svg?react";
 
 function InfoPill({
-    label = "Key",
-    value = "Value",
+    label,
+    value,
     children,
     type = "Metadata",
     variant = "default",
