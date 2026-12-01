@@ -150,3 +150,4 @@ export const updateAudio = (userId, settings) =>
     invokeDataMethod("updateAudio", { userId, ...settings });
 export const getLeaderboard = (stageId) =>
     invokeDataMethod("getLeaderboard", { stageId });
+export const exitGame = () => invokeDataMethod("exitGame");

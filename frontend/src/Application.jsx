@@ -11,6 +11,7 @@ import PlayScreen from "@/screens/PlayScreen";
 import SelectProfileModal from "@/modals/SelectProfileModal";
 import StageResultModal from "@/modals/StageResultModal";
 import { useAppAudio } from "@/hooks/useAppAudio";
+import { exitGame } from "@/services/qtBridge";
 import { useActiveProfile, useAppSessionStore } from "@/stores/session.store";
 import { formatTime } from "@/utils/formatTime";
 
@@ -19,7 +20,7 @@ function Application() {
     const [selectedStage, setSelectedStage] = useState(null);
     const [stageRun, setStageRun] = useState(0);
     const [stageResult, setStageResult] = useState(null);
-    const unavailableTitleId = useId();
+    const exitErrorTitleId = useId();
     const activeProfile = useActiveProfile();
     const status = useAppSessionStore((state) => state.status);
     const error = useAppSessionStore((state) => state.error);
@@ -41,7 +42,13 @@ function Application() {
         loadProfiles().catch(() => {});
     }, [loadProfiles]);
 
-    const unavailable = (feature) => setModal({ unavailable: feature });
+    const handleExit = async () => {
+        try {
+            await exitGame();
+        } catch (exitError) {
+            setModal({ error: exitError.message });
+        }
+    };
 
     const startStage = (stage) => {
         setSelectedStage(stage);
@@ -194,7 +201,7 @@ function Application() {
                 onPlay={playDefaultStage}
                 onHelp={() => setModal("help")}
                 onSettings={() => setModal("settings")}
-                onExit={() => unavailable("Exit game")}
+                onExit={handleExit}
                 onStageAction={startStage}
             />
             {modal === "leaderboard" && (
@@ -227,19 +234,20 @@ function Application() {
                     }}
                 />
             )}
-            {typeof modal === "object" && modal !== null && (
+            {modal?.error && (
                 <Modal
                     onClose={() => setModal(null)}
-                    aria-labelledby={unavailableTitleId}
+                    aria-labelledby={exitErrorTitleId}
                     maxWidth="max-w-[580px]"
                     header={
-                        <ModalTitle id={unavailableTitleId}>
-                            {modal.unavailable}
-                        </ModalTitle>
+                        <ModalTitle id={exitErrorTitleId}>Exit game</ModalTitle>
                     }
                     body={
-                        <p className="text-body-default text-center">
-                            This screen is not available yet.
+                        <p
+                            role="alert"
+                            className="text-body-default text-center"
+                        >
+                            {modal.error}
                         </p>
                     }
                     footer={

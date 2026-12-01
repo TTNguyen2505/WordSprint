@@ -25,6 +25,14 @@ Window {
         root.channelReady = true
     }
 
+    Connections {
+        target: root.bridgeController
+
+        function onExitRequested() {
+            Qt.callLater(root.close)
+        }
+    }
+
     WebEngineView {
         id: webEngineView
         anchors.fill: parent

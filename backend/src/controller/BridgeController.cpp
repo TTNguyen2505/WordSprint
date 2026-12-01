@@ -458,3 +458,9 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
     }
     return buildResponse({{QStringLiteral("status"), QStringLiteral("ok")}, {QStringLiteral("records"), rows}});
 }
+
+QString BridgeController::exitGame(const QString &requestJson) {
+    Q_UNUSED(requestJson);
+    emit exitRequested();
+    return buildResponse({{QStringLiteral("status"), QStringLiteral("ok")}});
+}
