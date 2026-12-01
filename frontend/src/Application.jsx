@@ -4,6 +4,7 @@ import Modal from "@/components/primitives/Modal";
 import ModalTitle from "@/components/primitives/ModalTitle";
 import CreateUserModal from "@/modals/CreateUserModal";
 import GameSettingsModal from "@/modals/GameSettingsModal";
+import HelpModal from "@/modals/HelpModal";
 import LeaderboardModal from "@/modals/LeaderboardModal";
 import MenuScreen from "@/screens/MenuScreen";
 import PlayScreen from "@/screens/PlayScreen";
@@ -176,7 +177,7 @@ function Application() {
                 onSwitchProfile={() => setModal("profiles")}
                 onLeaderboard={() => setModal("leaderboard")}
                 onPlay={() => unavailable("Gameplay")}
-                onHelp={() => unavailable("Help")}
+                onHelp={() => setModal("help")}
                 onSettings={() => setModal("settings")}
                 onExit={() => unavailable("Exit game")}
                 onStageAction={startStage}
@@ -184,6 +185,7 @@ function Application() {
             {modal === "leaderboard" && (
                 <LeaderboardModal onClose={() => setModal(null)} />
             )}
+            {modal === "help" && <HelpModal onClose={() => setModal(null)} />}
             {modal === "settings" && (
                 <GameSettingsModal
                     initialMusicEnabled={activeProfile.musicEnabled}
