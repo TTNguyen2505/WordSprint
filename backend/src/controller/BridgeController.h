@@ -35,6 +35,10 @@ public slots:
     Q_INVOKABLE QString getLeaderboard(const QString &requestJson);
 
     Q_INVOKABLE QString completeStage(const QString &requestJson);
+    Q_INVOKABLE QString exitGame(const QString &requestJson);
+
+signals:
+    void exitRequested();
 
 private:
     StageRepository *m_stageRepository = nullptr;
