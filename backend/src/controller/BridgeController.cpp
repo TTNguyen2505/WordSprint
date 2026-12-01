@@ -442,8 +442,8 @@ QString BridgeController::getLeaderboard(const QString &requestJson) {
                                     {QStringLiteral("completionTime"), static_cast<qint64>(rank.total_time)}});
         }
     } else {
-        const auto records = m_recordRepository->getStageLeaderboard(
-                req.value(QStringLiteral("stageId")).toInt(), stageLimit);
+        const auto records =
+                m_recordRepository->getStageLeaderboard(req.value(QStringLiteral("stageId")).toInt(), stageLimit);
         if (!records) {
             return buildErrorResponse(QStringLiteral("Could not load stage leaderboard"));
         }
