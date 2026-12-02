@@ -10,6 +10,7 @@ struct StageMapItem {
     int question_count = 0;
     int time_limit = 0;
     int pass_score = 0;
+    std::string stage_thumbnail_path;
     bool is_unlocked = false;
     bool is_passed = false;
     int best_score = 0;

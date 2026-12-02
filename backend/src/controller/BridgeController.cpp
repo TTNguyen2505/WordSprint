@@ -86,6 +86,17 @@ namespace {
         return {resourceUrl.toString(QUrl::FullyEncoded), QStringLiteral("available")};
     }
 
+    QString normalizeStageThumbnailPath(const std::string &thumbnailPath) {
+        QString path = QString::fromStdString(thumbnailPath).trimmed();
+        path.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        const QStringList pathParts = path.split(QLatin1Char('/'), Qt::SkipEmptyParts);
+        if (!path.startsWith(QStringLiteral("storage/images/stage_thumbnails/")) || pathParts.size() <= 3 ||
+            pathParts.contains(QStringLiteral(".")) || pathParts.contains(QStringLiteral(".."))) {
+            return {};
+        }
+        return path;
+    }
+
     QVariantMap userToVariant(const User &user) {
         return {{QStringLiteral("id"), user.user_id},
                 {QStringLiteral("name"), QString::fromStdString(user.username)},
@@ -99,18 +110,19 @@ namespace {
                                   const std::vector<StageMapItem> &stageItems) {
         std::map<int, QVariantList> stagesByTopic;
         for (const StageMapItem &stage: stageItems) {
-            stagesByTopic[stage.topic_id].append(
-                    QVariantMap{{QStringLiteral("stageId"), stage.stage_id},
-                                {QStringLiteral("topicId"), stage.topic_id},
-                                {QStringLiteral("topicName"), QString::fromStdString(stage.topic_name)},
-                                {QStringLiteral("cefrLevel"), QString::fromStdString(stage.cefr_level)},
-                                {QStringLiteral("questionCount"), stage.question_count},
-                                {QStringLiteral("timeLimit"), stage.time_limit},
-                                {QStringLiteral("passScore"), stage.pass_score},
-                                {QStringLiteral("isUnlocked"), stage.is_unlocked},
-                                {QStringLiteral("isPassed"), stage.is_passed},
-                                {QStringLiteral("bestScore"), stage.best_score},
-                                {QStringLiteral("bestTime"), stage.best_time}});
+            stagesByTopic[stage.topic_id].append(QVariantMap{
+                    {QStringLiteral("stageId"), stage.stage_id},
+                    {QStringLiteral("topicId"), stage.topic_id},
+                    {QStringLiteral("topicName"), QString::fromStdString(stage.topic_name)},
+                    {QStringLiteral("cefrLevel"), QString::fromStdString(stage.cefr_level)},
+                    {QStringLiteral("questionCount"), stage.question_count},
+                    {QStringLiteral("timeLimit"), stage.time_limit},
+                    {QStringLiteral("passScore"), stage.pass_score},
+                    {QStringLiteral("stageThumbnailPath"), normalizeStageThumbnailPath(stage.stage_thumbnail_path)},
+                    {QStringLiteral("isUnlocked"), stage.is_unlocked},
+                    {QStringLiteral("isPassed"), stage.is_passed},
+                    {QStringLiteral("bestScore"), stage.best_score},
+                    {QStringLiteral("bestTime"), stage.best_time}});
         }
 
         QVariantList topicList;
@@ -213,6 +225,7 @@ QString BridgeController::startStage(const QString &requestJson) {
     response[QStringLiteral("timeLimit")] = stage->time_limit;
     response[QStringLiteral("questionCount")] = words.size();
     response[QStringLiteral("passScore")] = stage->pass_score;
+    response[QStringLiteral("stageThumbnailPath")] = normalizeStageThumbnailPath(stage->stage_thumbnail_path);
     response[QStringLiteral("words")] = words;
 
     return buildResponse(response);
@@ -350,6 +363,7 @@ QString BridgeController::getProfiles(const QString &) {
             item[QStringLiteral("previewNextStageId")] = status.preview_next_stage_id;
             item[QStringLiteral("topic")] = topic->second;
             item[QStringLiteral("level")] = QString::fromStdString(stage.cefr_level);
+            item[QStringLiteral("stageThumbnailPath")] = normalizeStageThumbnailPath(stage.stage_thumbnail_path);
             item[QStringLiteral("score")] = best == bestByStage.end() ? 0 : best->second.score;
             item[QStringLiteral("status")] = passed               ? QStringLiteral("solved")
                                              : status.is_unlocked ? QStringLiteral("available")

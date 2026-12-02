@@ -41,8 +41,9 @@ std::optional<Stage> StageRepository::getStageById(int stageId) {
     }
 
     QSqlQuery query(database);
-    if (!query.prepare(QStringLiteral("SELECT stage_id, topic_id, cefr_level, time_limit, question_count, pass_score "
-                                      "FROM stages WHERE stage_id = ?"))) {
+    if (!query.prepare(QStringLiteral(
+                "SELECT stage_id, topic_id, cefr_level, time_limit, question_count, pass_score, stage_thumbnail_path "
+                "FROM stages WHERE stage_id = ?"))) {
         SqliteRepositoryUtils::warnQueryFailure("StageRepository", "getStageById.prepare", query);
         return std::nullopt;
     }
@@ -94,6 +95,7 @@ std::optional<std::vector<StageStatusDTO>> StageRepository::getStagesWithUnlockS
                 " SELECT DISTINCT s.cefr_level FROM stages s JOIN passed ON passed.stage_id = s.stage_id"
                 "), stage_status AS ("
                 " SELECT s.stage_id, s.topic_id, s.cefr_level, s.time_limit, s.question_count, s.pass_score,"
+                "        s.stage_thumbnail_path,"
                 "        passed.stage_id IS NOT NULL AS is_solved,"
                 "        (s.cefr_level = 'A1' OR previous_pass.cefr_level IS NOT NULL) AS is_unlocked,"
                 "        LEAD(s.stage_id) OVER (ORDER BY s.topic_id,"
@@ -104,7 +106,7 @@ std::optional<std::vector<StageStatusDTO>> StageRepository::getStagesWithUnlockS
                 "   CASE s.cefr_level WHEN 'A2' THEN 'A1' WHEN 'B1' THEN 'A2' WHEN 'B2' THEN 'B1'"
                 "   WHEN 'C1' THEN 'B2' WHEN 'C2' THEN 'C1' END"
                 ") SELECT stage_id, topic_id, cefr_level, time_limit, question_count, pass_score,"
-                " is_unlocked, next_stage_id FROM stage_status"
+                " stage_thumbnail_path, is_unlocked, next_stage_id FROM stage_status"
                 " ORDER BY CASE WHEN is_solved THEN 0 WHEN is_unlocked THEN 1 ELSE 2 END,"
                 " CASE cefr_level WHEN 'A1' THEN 1 WHEN 'A2' THEN 2 WHEN 'B1' THEN 3"
                 " WHEN 'B2' THEN 4 WHEN 'C1' THEN 5 WHEN 'C2' THEN 6 END, stage_id"))) {
@@ -121,8 +123,8 @@ std::optional<std::vector<StageStatusDTO>> StageRepository::getStagesWithUnlockS
     while (stagesQuery.next()) {
         StageStatusDTO status;
         status.stage = SqliteRepositoryUtils::mapStage(stagesQuery);
-        status.is_unlocked = stagesQuery.value(6).toBool();
-        status.preview_next_stage_id = stagesQuery.value(7).toInt();
+        status.is_unlocked = stagesQuery.value(7).toBool();
+        status.preview_next_stage_id = stagesQuery.value(8).toInt();
         results.push_back(std::move(status));
     }
     return results;
@@ -176,7 +178,7 @@ std::optional<std::vector<StageMapItem>> StageRepository::getStageMapForUser(int
                 " FROM ranked_records WHERE attempt_rank = 1"
                 ")"
                 " SELECT s.stage_id, s.topic_id, t.topic_name, s.cefr_level, s.question_count, s.time_limit,"
-                "        s.pass_score,"
+                "        s.pass_score, s.stage_thumbnail_path,"
                 "        CASE WHEN b.best_score IS NOT NULL AND b.best_score >= s.pass_score THEN 1 ELSE 0 END,"
                 "        b.best_score, b.best_time"
                 " FROM topics t JOIN stages s ON s.topic_id = t.topic_id"
@@ -203,11 +205,12 @@ std::optional<std::vector<StageMapItem>> StageRepository::getStageMapForUser(int
         item.question_count = query.value(4).toInt();
         item.time_limit = query.value(5).toInt();
         item.pass_score = query.value(6).toInt();
+        item.stage_thumbnail_path = SqliteRepositoryUtils::stringColumn(query, 7);
         const auto unlocked = unlockedByStage.find(item.stage_id);
         item.is_unlocked = unlocked != unlockedByStage.end() && unlocked->second;
-        item.is_passed = query.value(7).toBool();
-        item.best_score = query.value(8).toInt();
-        item.best_time = query.value(9).toInt();
+        item.is_passed = query.value(8).toBool();
+        item.best_score = query.value(9).toInt();
+        item.best_time = query.value(10).toInt();
         items.push_back(std::move(item));
     }
     return items;

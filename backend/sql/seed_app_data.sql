@@ -10,20 +10,20 @@ INSERT OR IGNORE INTO topics (topic_id, topic_name) VALUES
     (7, 'Society');
 
 INSERT OR IGNORE INTO stages (
-    stage_id, topic_id, cefr_level, time_limit, question_count, pass_score
+    stage_id, topic_id, cefr_level, time_limit, question_count, pass_score, stage_thumbnail_path
 ) VALUES
-    (1, 1, 'A1', 90, 10, 70),
-    (2, 1, 'A2', 100, 10, 105),
-    (3, 3, 'B1', 120, 12, 160),
-    (4, 4, 'B2', 135, 12, 225),
-    (5, 2, 'A1', 90, 10, 70),
-    (6, 3, 'A2', 100, 10, 105),
-    (7, 4, 'B1', 120, 12, 160),
-    (8, 5, 'B2', 135, 12, 225),
-    (9, 6, 'C1', 150, 14, 300),
-    (10, 5, 'C1', 150, 14, 300),
-    (11, 6, 'C2', 165, 14, 350),
-    (12, 7, 'C2', 165, 14, 350);
+    (1, 1, 'A1', 90, 10, 70, 'storage/images/stage_thumbnails/stage_1.png'),
+    (2, 1, 'A2', 100, 10, 105, 'storage/images/stage_thumbnails/stage_2.png'),
+    (3, 3, 'B1', 120, 12, 160, 'storage/images/stage_thumbnails/stage_3.png'),
+    (4, 4, 'B2', 135, 12, 225, 'storage/images/stage_thumbnails/stage_4.png'),
+    (5, 2, 'A1', 90, 10, 70, 'storage/images/stage_thumbnails/stage_5.png'),
+    (6, 3, 'A2', 100, 10, 105, 'storage/images/stage_thumbnails/stage_6.png'),
+    (7, 4, 'B1', 120, 12, 160, 'storage/images/stage_thumbnails/stage_7.png'),
+    (8, 5, 'B2', 135, 12, 225, 'storage/images/stage_thumbnails/stage_8.png'),
+    (9, 6, 'C1', 150, 14, 300, 'storage/images/stage_thumbnails/stage_9.png'),
+    (10, 5, 'C1', 150, 14, 300, 'storage/images/stage_thumbnails/stage_10.png'),
+    (11, 6, 'C2', 165, 14, 350, 'storage/images/stage_thumbnails/stage_11.png'),
+    (12, 7, 'C2', 165, 14, 350, 'storage/images/stage_thumbnails/stage_12.png');
 
 INSERT OR IGNORE INTO word_pool (
     word_id, topic_id, cefr_level, target_word, audio_path, hint_image_path

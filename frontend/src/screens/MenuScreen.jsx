@@ -11,6 +11,27 @@ import ProgressBar from "@/components/primitives/ProgressBar";
 import ScoreCard from "@/components/composite/ScoreCard";
 import StageCard from "@/components/composite/StageCard";
 
+const STAGE_THUMBNAIL_PREFIX = "storage/images/stage_thumbnails/";
+
+function resolveStageThumbnail(stage) {
+    if (stage.imageSrc) return stage.imageSrc;
+
+    const rawPath = (stage.stageThumbnailPath ?? stage.stage_thumbnail_path)
+        ?.replace(/\\/g, "/")
+        .trim();
+    if (!rawPath) return undefined;
+
+    if (/^(?:qrc:\/\/|https?:\/\/|\/)/i.test(rawPath)) {
+        return rawPath;
+    }
+
+    const relativePath = rawPath.startsWith(STAGE_THUMBNAIL_PREFIX)
+        ? rawPath
+        : `${STAGE_THUMBNAIL_PREFIX}${rawPath.replace(/^\/+/, "")}`;
+
+    return `qrc:///${relativePath}`;
+}
+
 function MenuScreen({
     username,
     score,
@@ -128,6 +149,8 @@ function MenuScreen({
                             key={stage.stageId}
                             {...stage}
                             className="shrink-0"
+                            imageSrc={resolveStageThumbnail(stage)}
+                            imageAlt={stage.imageAlt ?? ""}
                             onAction={
                                 onStageAction
                                     ? () => onStageAction(stage)
