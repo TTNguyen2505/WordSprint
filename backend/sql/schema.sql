@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS stages (
     time_limit INTEGER NOT NULL CHECK (time_limit > 0),
     question_count INTEGER NOT NULL CHECK (question_count > 0),
     pass_score INTEGER NOT NULL CHECK (pass_score >= 0),
+    stage_thumbnail_path TEXT NOT NULL,
     FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE,
     UNIQUE (topic_id, cefr_level)
 );
