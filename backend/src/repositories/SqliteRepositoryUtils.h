@@ -39,6 +39,7 @@ namespace SqliteRepositoryUtils {
         stage.time_limit = query.value(3).toInt();
         stage.question_count = query.value(4).toInt();
         stage.pass_score = query.value(5).toInt();
+        stage.stage_thumbnail_path = stringColumn(query, 6);
         return stage;
     }
 
