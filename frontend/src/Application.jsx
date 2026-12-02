@@ -1,7 +1,7 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
+import ExitIcon from "@/assets/icons/exit.svg?react";
 import Button from "@/components/primitives/Button";
-import Modal from "@/components/primitives/Modal";
-import ModalTitle from "@/components/primitives/ModalTitle";
+import ConfirmModal from "@/modals/ConfirmModal";
 import CreateUserModal from "@/modals/CreateUserModal";
 import GameSettingsModal from "@/modals/GameSettingsModal";
 import HelpModal from "@/modals/HelpModal";
@@ -20,7 +20,8 @@ function Application() {
     const [selectedStage, setSelectedStage] = useState(null);
     const [stageRun, setStageRun] = useState(0);
     const [stageResult, setStageResult] = useState(null);
-    const exitErrorTitleId = useId();
+    const [exitError, setExitError] = useState("");
+    const [isExiting, setIsExiting] = useState(false);
     const activeProfile = useActiveProfile();
     const status = useAppSessionStore((state) => state.status);
     const error = useAppSessionStore((state) => state.error);
@@ -42,11 +43,27 @@ function Application() {
         loadProfiles().catch(() => {});
     }, [loadProfiles]);
 
+    const openExitConfirmation = () => {
+        setExitError("");
+        setModal("exit");
+    };
+
+    const cancelExit = () => {
+        if (!isExiting) {
+            setExitError("");
+            setModal(null);
+        }
+    };
+
     const handleExit = async () => {
+        setExitError("");
+        setIsExiting(true);
         try {
             await exitGame();
-        } catch (exitError) {
-            setModal({ error: exitError.message });
+        } catch (exitFailure) {
+            setExitError(exitFailure.message);
+        } finally {
+            setIsExiting(false);
         }
     };
 
@@ -201,7 +218,7 @@ function Application() {
                 onPlay={playDefaultStage}
                 onHelp={() => setModal("help")}
                 onSettings={() => setModal("settings")}
-                onExit={handleExit}
+                onExit={openExitConfirmation}
                 onStageAction={startStage}
             />
             {modal === "leaderboard" && (
@@ -234,32 +251,18 @@ function Application() {
                     }}
                 />
             )}
-            {modal?.error && (
-                <Modal
-                    onClose={() => setModal(null)}
-                    aria-labelledby={exitErrorTitleId}
-                    maxWidth="max-w-[580px]"
-                    header={
-                        <ModalTitle id={exitErrorTitleId}>Exit game</ModalTitle>
-                    }
-                    body={
-                        <p
-                            role="alert"
-                            className="text-body-default text-center"
-                        >
-                            {modal.error}
-                        </p>
-                    }
-                    footer={
-                        <Button
-                            label="Close"
-                            size="default"
-                            variant="secondary"
-                            showLeadingIcon={false}
-                            showTrailingIcon={false}
-                            onClick={() => setModal(null)}
-                        />
-                    }
+            {modal === "exit" && (
+                <ConfirmModal
+                    title="EXIT GAME?"
+                    message="Are you sure you want to quit WordSprint?"
+                    error={exitError}
+                    cancelLabel="Cancel"
+                    confirmLabel={isExiting ? "Exiting..." : "Exit game"}
+                    confirmVariant="destructive"
+                    confirmIcon={<ExitIcon className="size-full" />}
+                    isConfirming={isExiting}
+                    onCancel={cancelExit}
+                    onConfirm={handleExit}
                 />
             )}
         </>
