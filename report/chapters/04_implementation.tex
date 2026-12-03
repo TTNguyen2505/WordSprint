@@ -38,7 +38,7 @@ Trong file này, CMake tự động thêm đường dẫn Qt khi tồn tại, sa
 \label{subsec:backend_build}
 \begin{enumerate}
     \item Mở "Developer PowerShell for VS 2022".
-    \item Kiểm tra công cụ: cl /Bv, cmake --version.
+    \item Kiểm tra công cụ: cl /Bv, \texttt{cmake --version}.
     \item Tạo thư mục build và chạy CMake:
           \begin{lstlisting}[caption={Câu lệnh build backend}, label={lst:backend_build}]
 mkdir build
@@ -55,7 +55,7 @@ cmake --build . --config Release
     \item Mở một cửa sổ PowerShell trong thư mục frontend.
     \item Cài đặt các phụ thuộc:
           \begin{lstlisting}[caption={Cài đặt phụ thuộc frontend}, label={lst:frontend_deps}]
-pm install -g pnpm   # if not already installed
+irm https://get.pnpm.io/ps1 | iex
 pnpm install --frozen-lockfile
 \end{lstlisting}
     \item Chạy máy chủ phát triển (dev):
@@ -207,7 +207,7 @@ Ba ảnh dưới đây minh họa các bước chính của ứng dụng: chọn
 
 \section{Kiểm thử chức năng và biên}
 \label{sec:testing}
-Các tệp kiểm thử tự động đã được loại khỏi dự án. Vì vậy, nội dung dưới đây là danh sách kiểm tra thủ công cho luồng phiên chơi, không phải báo cáo kết quả của các bộ test tự động.
+Cấu hình CTest vẫn được giữ trong dự án. Tuy nhiên, build hiện tại chưa đăng ký ca kiểm thử nào (\texttt{ctest --test-dir build -N} trả về 0 test); danh sách dưới đây là checklist kiểm tra thủ công, không phải kết quả của bộ kiểm thử tự động.
 
 \subsection{Danh sách kiểm tra thủ công}
 \label{subsec:test_cases}
@@ -222,7 +222,7 @@ Các tệp kiểm thử tự động đã được loại khỏi dự án. Vì v
 
 \subsection{Giới hạn xác nhận}
 \label{subsec:test_results}
-Hiện không còn tệp test tự động để chạy CTest hoặc các kiểm thử view model. Danh sách trên nêu những hành vi cần xác minh trực tiếp trong ứng dụng; chưa nên xem đây là bằng chứng rằng toàn bộ trường hợp đã được kiểm thử hoặc đều đạt.
+Do hiện chưa có ca kiểm thử tự động được đăng ký với CTest, danh sách trên nêu những hành vi cần xác minh trực tiếp trong ứng dụng; chưa nên xem đây là bằng chứng rằng toàn bộ trường hợp đã được kiểm thử hoặc đều đạt.
 
 \section{Kết luận triển khai}
 \label{sec:implementation_conclusion}
@@ -231,7 +231,7 @@ Quá trình triển khai WordSprint kết hợp CMake/Qt cho backend và Vite/Re
     \item Quản lý nguồn và phụ thuộc một cách nhất quán qua CMake.
     \item Nhúng ứng dụng web trong Qt WebEngineView, cho phép giao tiếp hai chiều qua WebChannel.
     \item Frontend quản lý câu hỏi và trạng thái phiên; backend cung cấp dữ liệu màn, xác thực yêu cầu hoàn tất và lưu kết quả trong SQLite.
-    \item Sau khi các tệp test tự động được loại khỏi dự án, việc xác minh chức năng cần dựa trên kiểm tra thủ công theo các luồng chính.
+    \item Cấu hình CTest vẫn có trong dự án, nhưng cần đăng ký và chạy các ca kiểm thử tự động để có thể xác minh hồi quy; trước mắt cần kiểm tra thủ công theo các luồng chính.
 \end{itemize}
 Với ranh giới trách nhiệm này, mỗi phiên chơi được thực hiện ở frontend trong khi hồ sơ, tiến độ và kết quả được lưu bền vững ở backend.
 

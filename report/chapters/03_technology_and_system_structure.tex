@@ -65,7 +65,7 @@ Mã nguồn backend được chia thành bộ điều khiển, lớp khởi tạ
 \label{subsec:integration_and_build_flow}
 Vite tạo giao diện tĩnh tại frontend/dist theo quy trình build được tài liệu Vite mô tả; CMake quản lý việc cấu hình và đóng gói các thành phần native theo tài liệu chính thức của công cụ \cite{viteDocs,cmakeDocs}. Trong cấu hình desktop, CMake thêm các tệp này vào tài nguyên ứng dụng dưới tiền tố /dist; các tài nguyên đa phương tiện được thêm dưới tiền tố /storage. Vì vậy, bản phát hành có thể nạp giao diện và tài nguyên từ ứng dụng Qt mà không cần một máy chủ web từ xa.
 
-Trong chế độ phát triển, ứng dụng Qt có thể nạp giao diện từ máy chủ Vite tại http://localhost:5173, mặc định khi dùng tùy chọn --debug. Tùy chọn --url cho phép chỉ định URL giao diện khác. Frontend cũng chạy được riêng trong trình duyệt để phát triển giao diện, nhưng các chức năng cần dữ liệu backend phụ thuộc vào Qt WebChannel và do đó cần được kiểm tra trong ứng dụng desktop.
+Trong chế độ phát triển, ứng dụng Qt có thể nạp giao diện từ máy chủ Vite tại http://localhost:5173, mặc định khi dùng tùy chọn \texttt{--debug}. Tùy chọn \texttt{--url} cho phép chỉ định URL giao diện khác. Frontend cũng chạy được riêng trong trình duyệt để phát triển giao diện, nhưng các chức năng cần dữ liệu backend phụ thuộc vào Qt WebChannel và do đó cần được kiểm tra trong ứng dụng desktop.
 
 Mã nguồn báo cáo được biên dịch độc lập với ứng dụng bằng XeLaTeX và BibTeX. Việc biên dịch báo cáo không thuộc luồng build của WordSprint.
 
@@ -121,7 +121,7 @@ Thiết kế C++ sử dụng các lớp dịch vụ nhỏ và cấu trúc dữ l
 
 \subsection{Các kiểu dữ liệu miền}
 \label{subsec:domain_entities}
-Các kiểu trong backend/src/models chủ yếu là cấu trúc dữ liệu dùng để ánh xạ bản ghi SQLite hoặc đóng gói dữ liệu trả về. User biểu diễn hồ sơ cùng thiết lập âm thanh; Topic, Stage và WordItem biểu diễn chủ đề, cấu hình màn chơi và từ vựng; StageRecord biểu diễn một lần hoàn thành. Các kiểu StageMapItem, StageStatusDTO, StageRecordDTO và OverallRankDTO đóng gói dữ liệu đã tổng hợp cho giao diện. CEFRLevel biểu diễn sáu cấp độ A1--C2. Quy tắc tính điểm và trạng thái câu hỏi thuộc view model JavaScript, không phải các lớp miền C++.
+Các kiểu trong backend/src/models chủ yếu là cấu trúc dữ liệu dùng để ánh xạ bản ghi SQLite hoặc đóng gói dữ liệu trả về. User biểu diễn hồ sơ cùng thiết lập âm thanh; Topic, Stage và WordItem biểu diễn chủ đề, cấu hình màn chơi và từ vựng; StageRecord biểu diễn một lần hoàn thành. Các kiểu StageMapItem, StageStatusDTO, StageRecordDTO và OverallRankDTO đóng gói dữ liệu đã tổng hợp cho giao diện. CEFRLevel biểu diễn sáu cấp độ A1-C2. Quy tắc tính điểm và trạng thái câu hỏi thuộc view model JavaScript, không phải các lớp miền C++.
 
 \section{Luồng nghiệp vụ và giao tiếp}
 \label{sec:workflow}

@@ -1,5 +1,5 @@
 %%!
-% @fi`l'e main.tex
+% @file main.tex
 % @brief Master document assembling front matter, main chapters, and back matter.
 %!TEX program = xelatex
 \documentclass[12pt, a4paper, oneside]{report}
@@ -8,7 +8,17 @@
 \usepackage{config/format}
 \input{config/metadata}
 
+\makeatletter
+\def\bstctlcite{\@ifnextchar[{\@bstctlcite}{\@bstctlcite[@auxout]}}
+\def\@bstctlcite[#1]#2{\@bsphack
+  \@for\@citeb:=#2\do{%
+    \edef\@citeb{\expandafter\@firstofone\@citeb}%
+    \if@filesw\immediate\write\csname #1\endcsname{\string\citation{\@citeb}}\fi}%
+  \@esphack}
+\makeatother
+
 \begin{document}
+\bstctlcite{WordSprintBSTControl}
 
 % 1. Main cover page
 \input{frontmatter/00_cover}
@@ -50,8 +60,8 @@
 
 \appendix
 \appendixmaintitle{PHỤ LỤC}
-\input{backmatter/appendices/appendix_a_source_code}
-\input{backmatter/appendices/appendix_b_survey_data}
+\input{backmatter/appendices/appendix_a_stage_catalog}
+\input{backmatter/appendices/appendix_b_jira_tasks}
 
 \end{document}
 

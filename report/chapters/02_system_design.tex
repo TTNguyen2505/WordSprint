@@ -139,7 +139,7 @@ Hình~\ref{fig:seq_complete_stage} cũng là sơ đồ tuần tự khái niệm,
 \label{subsec:leaderboard_design}
 Với bảng xếp hạng theo màn, RecordRepository lấy tối đa 10 bản ghi, sắp xếp theo điểm giảm dần, thời gian hoàn thành tăng dần, thời điểm chơi và mã bản ghi. Bảng này phản ánh các lần chơi, không chỉ một kết quả cho mỗi người dùng.
 
-Với bảng tổng thể, backend chọn kết quả tốt nhất của từng hồ sơ trên mỗi màn rồi cộng các điểm tốt nhất đó. Thứ tự được phân định theo điểm tổng giảm dần, số màn có kết quả giảm dần, tên người dùng không phân biệt hoa thường rồi mã hồ sơ. Mỗi hồ sơ chỉ xuất hiện một lần trong bảng tổng thể; truy vấn hiện tại giới hạn kết quả ở 100 hồ sơ.
+Với bảng tổng thể, backend chọn kết quả tốt nhất của từng hồ sơ trên mỗi màn rồi cộng các điểm tốt nhất đó. Thứ tự được phân định theo điểm tổng giảm dần, số màn có kết quả giảm dần, tên người dùng không phân biệt hoa thường rồi mã hồ sơ. Mỗi hồ sơ chỉ xuất hiện một lần trong bảng tổng thể; bảng xếp hạng hiển thị tối đa 10 bản ghi.
 
 \section{Thiết kế cơ sở dữ liệu}
 \label{sec:database_design}
@@ -168,7 +168,7 @@ stages (1) & stage\_records (nhiều) & Mỗi lần chơi được gắn với m
 \begin{figure}[!ht]
     \centering
     \includegraphics[max width=\linewidth, max height=0.75\textheight, keepaspectratio]{assets/figures/ch02/entity_relationship_diagram.pdf}
-    \caption{Sơ đồ thực thể--quan hệ của cơ sở dữ liệu WordSprint}
+    \caption{Sơ đồ thực thể - quan hệ của cơ sở dữ liệu WordSprint}
     \label{fig:erd}
 \end{figure}
 
@@ -219,7 +219,7 @@ topic\_name & TEXT & Không rỗng, duy nhất & Tên chủ đề từ vựng. \
 \endhead
 stage\_id & INTEGER & Khóa chính, tự tăng & Mã màn chơi. \\ \hline
 topic\_id & INTEGER & Khóa ngoại tới topics; xóa dây chuyền & Chủ đề của màn chơi. \\ \hline
-cefr\_level & TEXT & Không rỗng; A1--C2; duy nhất cùng topic\_id & Cấp độ CEFR của màn. \\ \hline
+cefr\_level & TEXT & Không rỗng; A1-C2; duy nhất cùng topic\_id & Cấp độ CEFR của màn. \\ \hline
 time\_limit & INTEGER & Không rỗng, lớn hơn 0 & Thời lượng tối đa của màn, tính bằng giây. \\ \hline
 question\_count & INTEGER & Không rỗng, lớn hơn 0 & Số từ cần lấy cho một lượt chơi. \\ \hline
 pass\_score & INTEGER & Không rỗng, lớn hơn hoặc bằng 0 & Điểm tối thiểu để ghi nhận vượt màn. \\ \hline
@@ -237,7 +237,7 @@ pass\_score & INTEGER & Không rỗng, lớn hơn hoặc bằng 0 & Điểm tố
 \endhead
 word\_id & INTEGER & Khóa chính, tự tăng & Mã từ vựng. \\ \hline
 topic\_id & INTEGER & Khóa ngoại tới topics; xóa dây chuyền & Chủ đề của từ. \\ \hline
-cefr\_level & TEXT & Không rỗng; một trong A1--C2 & Cấp độ khó của từ. \\ \hline
+cefr\_level & TEXT & Không rỗng; một trong A1-C2 & Cấp độ khó của từ. \\ \hline
 target\_word & TEXT & Không rỗng & Từ gốc dùng làm đáp án. \\ \hline
 audio\_path & TEXT & Có thể rỗng & Đường dẫn tương đối tới audio nếu có. \\ \hline
 hint\_image\_path & TEXT & Không rỗng & Đường dẫn tương đối tới ảnh gợi ý. \\ \hline
@@ -268,7 +268,8 @@ Các chỉ mục trong schema hỗ trợ lọc từ theo (topic\_id, cefr\_level
 
 \subsection{Màn chơi và dữ liệu cấp CEFR}
 \label{subsec:stage_structure_and_pacing}
-Schema và frontend định nghĩa sáu cấp độ CEFR, nhưng dữ liệu seed hiện tại chỉ cung cấp một chủ đề Daily Communication với các màn A1, A2, B1 và B2. Cấu hình trong Bảng~\ref{tab:stage_structure} lấy từ seed\_app\_data.sql; quy tắc điểm, tỷ lệ ẩn ký tự và số lần nghe lại lấy từ view model frontend. Dấu gạch ngang cho biết chưa có màn được seed ở cấp đó.
+Tệp dữ liệu seed hiện có 7 chủ đề (Family, Food, Shopping, Travel, Technology, Environment và Society) với tổng cộng 12 màn chơi, trải từ A1 đến C2; mỗi cấp CEFR có 2 màn. Bảng~\ref{tab:stage_structure} tóm tắt cấu hình seed theo cấp độ cùng quy tắc điểm, tỷ lệ ẩn ký tự và số lần nghe lại của frontend.
+Danh mục đầy đủ mã màn, chủ đề, cấp độ và điều kiện vượt màn được trình bày tại Phụ lục~\ref{app:stage_catalog}.
 
 \begin{xltabular}{\textwidth}{|C{1.5cm}|Y|Y|}
 \caption{Cấu hình màn seed và quy tắc gameplay theo CEFR}
@@ -284,8 +285,8 @@ A1 & 10 câu; 90 giây; đạt từ 70 điểm. & 10 điểm; ẩn khoảng 35\%
 A2 & 10 câu; 100 giây; đạt từ 105 điểm. & 15 điểm; ẩn khoảng 35\% chữ cái; tối đa 3 lần nghe lại thủ công. \\ \hline
 B1 & 12 câu; 120 giây; đạt từ 160 điểm. & 20 điểm; ẩn khoảng 50\% chữ cái; tối đa 2 lần nghe lại thủ công. \\ \hline
 B2 & 12 câu; 135 giây; đạt từ 225 điểm. & 25 điểm; ẩn khoảng 50\% chữ cái; tối đa 2 lần nghe lại thủ công. \\ \hline
-C1 & Chưa có màn trong dữ liệu seed. & 30 điểm; ẩn khoảng 65\% chữ cái; tối đa 1 lần nghe lại thủ công. \\ \hline
-C2 & Chưa có màn trong dữ liệu seed. & 35 điểm; ẩn khoảng 65\% chữ cái; tối đa 1 lần nghe lại thủ công. \\ \hline
+C1 & 14 câu; 150 giây; đạt từ 300 điểm. & 30 điểm; ẩn khoảng 65\% chữ cái; tối đa 1 lần nghe lại thủ công. \\ \hline
+C2 & 14 câu; 165 giây; đạt từ 350 điểm. & 35 điểm; ẩn khoảng 65\% chữ cái; tối đa 1 lần nghe lại thủ công. \\ \hline
 \end{xltabular}
 
 \subsection{Sinh câu hỏi và xử lý câu trả lời}

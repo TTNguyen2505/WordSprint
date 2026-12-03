@@ -12,6 +12,7 @@
     \item Hoàn thiện ứng dụng desktop kết hợp Qt/C++ với giao diện React chạy trong Qt WebEngine; frontend và backend trao đổi dữ liệu qua Qt WebChannel.
     \item Triển khai các chức năng hồ sơ người chơi, tùy chỉnh âm thanh, xem tiến độ, chọn màn, chơi câu hỏi dạng xáo trộn chữ, điền khuyết và audio, cùng màn kết quả và bảng xếp hạng.
     \item Sử dụng SQLite để lưu hồ sơ, thiết lập, cấu hình màn chơi và lịch sử kết quả. Tiến độ cùng điểm tổng được tổng hợp từ các bản ghi; phiên chơi và từng câu trả lời không được lưu riêng.
+    \item Cung cấp kho nội dung gồm 7 chủ đề và 12 màn chơi, bao phủ sáu cấp CEFR từ A1 đến C2 với 2 màn ở mỗi cấp.
     \item Phân chia trách nhiệm giữa các thành phần: backend truy vấn dữ liệu, kiểm tra điều kiện màn và lưu kết quả; frontend tạo câu hỏi, quản lý đồng hồ, câu trả lời và điểm trong phiên.
     \item Thiết lập quy trình build frontend bằng Vite và backend bằng CMake/Qt, hỗ trợ chạy ứng dụng với frontend được đóng gói hoặc từ máy chủ phát triển.
 \end{itemize}
@@ -23,10 +24,9 @@ Những kết quả này cho thấy các luồng cốt lõi của một ứng d�
 Phiên bản hiện tại còn một số giới hạn cần được tính đến khi sử dụng và phát triển tiếp:
 \begin{itemize}
     \item Dữ liệu được lưu cục bộ trong SQLite, chưa có đồng bộ giữa nhiều thiết bị hoặc cơ chế sao lưu và khôi phục dành cho người dùng.
-    \item Dữ liệu seed hiện tập trung vào một chủ đề với các màn A1, A2, B1 và B2; dù cấu trúc và luật chơi có xét đến các cấp CEFR cao hơn, nội dung C1 và C2 chưa được cung cấp đầy đủ.
     \item Logic câu hỏi, đồng hồ và tính điểm nằm ở frontend. Backend kiểm tra yêu cầu hoàn tất trước khi ghi nhận nhưng không tái thực hiện toàn bộ phép tính của phiên, nên kết quả chưa có cơ chế xác minh mạnh trước hành vi sửa đổi phía client.
     \item Một số lối vào như Help, Exit và Gameplay tổng quát vẫn chưa có chức năng hoàn chỉnh; người chơi cần bắt đầu màn từ bản đồ màn chơi.
-    \item Các tệp kiểm thử tự động đã được loại khỏi dự án. Danh sách kiểm tra trong Chương~\ref{chap:implementation} chưa thay thế cho bộ kiểm thử hồi quy hoặc kiểm thử đầu-cuối.
+    \item CTest vẫn được giữ trong cấu hình dự án, nhưng hiện chưa có ca kiểm thử tự động nào được đăng ký; danh sách kiểm tra trong Chương~\ref{chap:implementation} chưa thay thế cho bộ kiểm thử hồi quy hoặc kiểm thử đầu-cuối.
     \item Chưa có thử nghiệm với người học để đánh giá khả năng sử dụng, mức độ duy trì động lực hoặc hiệu quả ghi nhớ sau một khoảng thời gian.
 \end{itemize}
 
@@ -37,7 +37,6 @@ Các hướng phát triển nên ưu tiên độ tin cậy và chiều sâu nộ
     \item Bổ sung, rà soát và mở rộng kho từ vựng, hình ảnh và audio cho nhiều chủ đề và đầy đủ các cấp CEFR; bảo đảm tài nguyên đi kèm có chất lượng và đường dẫn hợp lệ.
     \item Tăng độ tin cậy của kết quả bằng cách đưa thêm quy tắc xác minh điểm và điều kiện hoàn thành vào backend; cân nhắc lưu thông tin phiên cần thiết để đối chiếu trước khi ghi kết quả.
     \item Bổ sung kiểm thử tự động cho repository, bridge và view model, sau đó xây dựng kiểm thử đầu-cuối cho các luồng hồ sơ, chơi màn và bảng xếp hạng. Có thể tích hợp các bước này vào quy trình CI khi bộ kiểm thử đã ổn định.
-    \item Hoàn thiện các chức năng Help, Exit và lối vào Gameplay tổng quát; tiếp tục cải thiện khả năng truy cập, xử lý lỗi tài nguyên và hướng dẫn người chơi.
     \item Thực hiện đánh giá với người dùng mục tiêu, thu thập phản hồi và đo lường tiến độ học tập để xác định liệu các cơ chế câu hỏi, giới hạn thời gian và mở khóa có hỗ trợ mục tiêu học tập hay không.
     \item Sau khi các nhu cầu ngoại tuyến cốt lõi ổn định, xem xét bổ sung sao lưu hoặc đồng bộ tùy chọn, đồng thời giữ khả năng sử dụng ứng dụng khi không có kết nối mạng.
 \end{enumerate}

@@ -8,7 +8,7 @@
 
 \subsection{Thực trạng học từ vựng tiếng Anh}
 \label{subsec:current_situation}
-Các ứng dụng học tiếng Anh hiện nay đã bão hòa về mặt ý tưởng. Đề tài chọn bài toán giải đố từ vựng quen thuộc làm môi trường thực hành kỹ thuật phần mềm, không đặt nặng tính đột phá thương mại. Việc lồng ghép ôn tập từ vựng theo khung CEFR (A1--C2) vào các màn chơi tính giờ dựa trên các mức năng lực của Hội đồng châu Âu \cite{coe2020}; các hoạt động luyện tập từ vựng là cơ sở tham khảo cho thiết kế học tập \cite{nation2022}.
+Các ứng dụng học tiếng Anh hiện nay đã bão hòa về mặt ý tưởng. Đề tài chọn bài toán giải đố từ vựng quen thuộc làm môi trường thực hành kỹ thuật phần mềm, không đặt nặng tính đột phá thương mại. Việc lồng ghép ôn tập từ vựng theo khung CEFR (A1-C2) vào các màn chơi tính giờ dựa trên các mức năng lực của Hội đồng châu Âu \cite{coe2020}; các hoạt động luyện tập từ vựng là cơ sở tham khảo cho thiết kế học tập \cite{nation2022}.
 
 \subsection{Bài toán đặt ra và định hướng giải quyết}
 \label{subsec:problem_solution}
@@ -49,7 +49,7 @@ Hệ thống cho phép nhiều người cùng sử dụng phần mềm trên m�
 \subsection{Nghiệp vụ phân cấp màn chơi và sinh bộ câu hỏi ngẫu nhiên}
 \label{subsec:level_and_question_generation}
 \begin{itemize}
-    \item Phân loại theo chủ đề và trình độ: Kho từ vựng được tổ chức theo các chủ đề gần gũi như Giao tiếp hằng ngày, Du lịch \& Văn hóa, Công nghệ thông tin,... và phân cấp theo 6 trình độ chuẩn CEFR gồm mức cơ bản (A1, A2), mức trung cấp (B1, B2) và mức nâng cao (C1, C2).
+    \item Phân loại theo chủ đề và trình độ: Kho từ vựng gồm 7 chủ đề (Gia đình, Ẩm thực, Mua sắm, Du lịch, Công nghệ, Môi trường và Xã hội) cùng 12 màn chơi, trải từ A1 đến C2 theo CEFR; mỗi cấp độ có 2 màn.
     \item Mở khóa theo cấp độ CEFR: Người chơi mới bắt đầu với toàn bộ các chủ đề ở cấp độ A1 được mở khóa mặc định. Khi người chơi vượt qua bất kỳ màn chơi nào thuộc cấp độ $N$ với điểm số đạt ngưỡng chuẩn, hệ thống sẽ lập tức mở khóa toàn bộ các chủ đề ở cấp độ kế tiếp $N+1$ (từ A1 đến C2). Người chơi có thể tự do chơi lại bất kỳ màn nào đã mở khóa để cải thiện điểm số và thời gian hoàn thành.
     \item Không trùng lặp khi chơi lại: Mỗi khi người chơi bắt đầu hoặc chơi lại một màn, hệ thống tự động chọn ngẫu nhiên một tập từ vựng mới phù hợp với chủ đề và trình độ của màn đó để duy trì tính thử thách.
 \end{itemize}
@@ -58,9 +58,9 @@ Hệ thống cho phép nhiều người cùng sử dụng phần mềm trên m�
 \label{subsec:puzzle_modes}
 Trong mỗi màn chơi, hệ thống phân phối ngẫu nhiên cân bằng ba dạng thử thách từ vựng đa dạng nhằm tránh lặp lại cùng một hình thức liên tiếp:
 \begin{itemize}
-    \item Sắp xếp chữ cái (Scramble): Các chữ cái trong từ bị đảo lộn ngẫu nhiên cho đến khi khác từ gốc, giữ nguyên vị trí dấu cách đối với cụm từ, kèm hình ảnh minh họa để người chơi sắp xếp lại thành từ tiếng Anh có nghĩa.
-    \item Điền chữ cái còn thiếu (Fill in the Blank): Tỷ lệ ký tự bị ẩn được tính toán tự động dựa trên cấp độ khó CEFR ($35\%$ cho A1--A2 và luôn cố định hiển thị chữ cái đầu tiên, $50\%$ cho B1--B2, $65\%$ cho C1--C2), kết hợp hình ảnh minh họa để người chơi suy luận và hoàn thiện từ.
-    \item Nghe phát âm và đoán từ (Audio): Hệ thống tự động phát âm chuẩn một lần khi bắt đầu câu hỏi và cho phép nghe lại thủ công với số lượt giới hạn theo cấp độ ($3$ lần cho A1--A2, $2$ lần cho B1--B2, $1$ lần cho C1--C2). Hình ảnh gợi ý được ẩn hoàn toàn để rèn luyện kỹ năng nghe hiểu phản xạ.
+    \item Sắp xếp chữ cái: Các chữ cái trong từ bị đảo lộn ngẫu nhiên cho đến khi khác từ gốc, giữ nguyên vị trí dấu cách đối với cụm từ, kèm hình ảnh minh họa để người chơi sắp xếp lại thành từ tiếng Anh có nghĩa.
+    \item Điền chữ cái còn thiếu: Tỷ lệ ký tự bị ẩn được tính toán tự động dựa trên cấp độ khó CEFR ($35\%$ cho A1-A2 và luôn cố định hiển thị chữ cái đầu tiên, $50\%$ cho B1-B2, $65\%$ cho C1-C2), kết hợp hình ảnh minh họa để người chơi suy luận và hoàn thiện từ.
+    \item Nghe phát âm và đoán từ: Hệ thống tự động phát âm chuẩn một lần khi bắt đầu câu hỏi và cho phép nghe lại thủ công với số lượt giới hạn theo cấp độ ($3$ lần cho A1-A2, $2$ lần cho B1-B2, $1$ lần cho C1-C2). Audio là gợi ý chính để rèn luyện kỹ năng nghe hiểu phản xạ; giao diện hiện tại vẫn hiển thị hình gợi ý.
 \end{itemize}
 
 \subsection{Nghiệp vụ điều hướng câu hỏi, xác nhận đáp án và bảng nhiệm vụ}
@@ -72,11 +72,11 @@ Trong mỗi màn chơi, hệ thống phân phối ngẫu nhiên cân bằng ba d
     \item Hệ thống tính điểm và chuỗi liên tiếp: Điểm cơ bản của mỗi từ vựng tăng dần theo cấp độ CEFR. Khi người chơi trả lời đúng liên tiếp từ câu thứ 3 trở đi, mỗi câu trả lời đúng tiếp theo sẽ được cộng thêm $2$ điểm thưởng chuỗi. Trả lời sai sẽ lập tức đưa chuỗi đúng liên tiếp về 0.
     \item Điều kiện vượt màn: Màn chơi chỉ được công nhận vượt qua khi người chơi đạt tổng điểm lớn hơn hoặc bằng ngưỡng chuẩn.
     \item Bảng nhiệm vụ trong trận đấu: Hiển thị đồng hồ đếm ngược, điểm số hiện tại, số câu hỏi còn lại, nút tạm dừng và danh sách toàn bộ câu hỏi của màn với ba trạng thái trực quan:
-    \begin{itemize}
-        \item Queued: Câu hỏi chưa được giải, hiển thị mặc định và cho phép người chơi chọn để làm trước.
-        \item Current: Câu hỏi đang được chọn để thực hiện, làm nổi bật bằng màu vàng.
-        \item Solved: Câu hỏi đã giải đúng, hiển thị dấu tích màu xanh lá và bị khóa lại để không thể chọn hay nộp lại.
-    \end{itemize}
+          \begin{itemize}
+              \item Queued: Câu hỏi chưa được giải, hiển thị mặc định và cho phép người chơi chọn để làm trước.
+              \item Current: Câu hỏi đang được chọn để thực hiện, làm nổi bật bằng màu vàng.
+              \item Solved: Câu hỏi đã giải đúng, hiển thị dấu tích màu xanh lá và bị khóa lại để không thể chọn hay nộp lại.
+          \end{itemize}
     \item Điều hướng tự do giữa các câu hỏi: Trong lúc đồng hồ đang chạy, người chơi có thể chuyển đổi qua lại giữa các câu hỏi chưa hoàn thành bằng nút Next, nút Previous hoặc nhấp trực tiếp vào các thẻ ở trạng thái Queued trên bảng nhiệm vụ; thao tác điều hướng tự động bỏ qua các câu đã ở trạng thái Solved.
     \item Tạm dừng và kết thúc màn chơi: Người chơi có thể nhấn nút PAUSE bất cứ lúc nào để tạm dừng đồng hồ đếm ngược và tiếp tục khi sẵn sàng. Màn chơi kết thúc khi toàn bộ câu hỏi chuyển sang trạng thái Solved, hoặc khi đồng hồ đếm ngược về không; hệ thống tự động ghi nhận điểm số tích lũy thực tế và thời gian hoàn thành vào cơ sở dữ liệu.
 \end{itemize}
@@ -86,10 +86,10 @@ Trong mỗi màn chơi, hệ thống phân phối ngẫu nhiên cân bằng ba d
 \begin{itemize}
     \item Tùy chỉnh âm thanh: Cho phép bật hoặc tắt nhanh và điều chỉnh mức âm lượng độc lập cho nhạc nền và hiệu ứng âm thanh từ 0 đến 100. Khi người chơi kéo thanh điều chỉnh âm lượng, hệ thống phát ngay âm thanh nghe thử để dễ dàng chọn mức phù hợp.
     \item Bảng xếp hạng: Cung cấp hai chế độ theo dõi thành tích:
-    \begin{itemize}
-        \item Bảng xếp hạng từng màn: Phong cách Arcade cổ điển, ghi nhận mọi lượt chơi hoàn thành và xếp hạng theo điểm số giảm dần cùng thời gian hoàn thành tăng dần, cho phép người chơi ghi danh nhiều lần nếu đạt kỷ lục cao.
-        \item Bảng xếp hạng tổng thể: Mỗi người chơi chỉ xuất hiện tối đa một vị trí, xếp hạng dựa trên tổng điểm các lượt chơi tốt nhất ở từng màn riêng biệt, ngăn chặn hành vi cày điểm liên tục ở các màn cấp độ thấp.
-    \end{itemize}
+          \begin{itemize}
+              \item Bảng xếp hạng từng màn: Phong cách Arcade cổ điển, ghi nhận mọi lượt chơi hoàn thành và xếp hạng theo điểm số giảm dần cùng thời gian hoàn thành tăng dần, cho phép người chơi ghi danh nhiều lần nếu đạt kỷ lục cao.
+              \item Bảng xếp hạng tổng thể: Mỗi người chơi chỉ xuất hiện tối đa một vị trí, xếp hạng dựa trên tổng điểm các lượt chơi tốt nhất ở từng màn riêng biệt, ngăn chặn hành vi cày điểm liên tục ở các màn cấp độ thấp.
+          \end{itemize}
 \end{itemize}
 
 \section{Yêu cầu phi chức năng và công nghệ triển khai}
@@ -109,29 +109,29 @@ Trong mỗi màn chơi, hệ thống phân phối ngẫu nhiên cân bằng ba d
 Công nghệ và công cụ sử dụng trong quá trình phát triển hệ thống WordSprint được tổng hợp trong Bảng~\ref{tab:tech_stack}.
 
 \begin{xltabular}{\textwidth}{|L{3.2cm}|L{4.2cm}|Y|}
-\caption{Công nghệ và công cụ triển khai hệ thống}
-\label{tab:tech_stack}
-\\
-\hline
-\thcell{Thành phần} & \thcell{Công nghệ / Công cụ} & \thcell{Vai trò trong hệ thống} \\ \hline
-\endfirsthead
-\hline
-\thcell{Thành phần} & \thcell{Công nghệ / Công cụ} & \thcell{Vai trò trong hệ thống} \\ \hline
-\endhead
-Tầng giao diện người dùng & Vite, React, JavaScript & Xây dựng giao diện tương tác theo phong cách Neo-brutalism, hiển thị bảng nhiệm vụ và bộ đếm thời gian trên màn hình chơi. \\ \hline
-Tầng ứng dụng nền và xử lý nghiệp vụ & C++, Qt 6 (Qt Quick, Qt WebEngine) & Đóng gói ứng dụng máy tính, nhúng giao diện Web và cài đặt toàn bộ logic hướng đối tượng của trò chơi. \\ \hline
-Cầu nối giao tiếp nội bộ & Qt WebChannel & Thiết lập kênh truyền thông điệp hai chiều giữa giao diện JavaScript và tầng xử lý nghiệp vụ C++. \\ \hline
-Hệ quản trị cơ sở dữ liệu & SQLite & Lưu trữ dữ liệu quan hệ cục bộ gọn nhẹ trên máy tính mà không cần cài đặt máy chủ cơ sở dữ liệu ngoài. \\ \hline
-Công cụ thiết kế giao diện & Figma & Thiết kế sơ đồ luồng trải nghiệm người dùng và giao diện các màn hình chức năng. \\ \hline
-Công cụ vẽ sơ đồ phân tích thiết kế & Draw.io & Xây dựng hệ thống sơ đồ UML và sơ đồ cơ sở dữ liệu quan hệ. \\ \hline
+    \caption{Công nghệ và công cụ triển khai hệ thống}
+    \label{tab:tech_stack}
+    \\
+    \hline
+    \thcell{Thành phần} & \thcell{Công nghệ / Công cụ} & \thcell{Vai trò trong hệ thống} \\ \hline
+    \endfirsthead
+    \hline
+    \thcell{Thành phần} & \thcell{Công nghệ / Công cụ} & \thcell{Vai trò trong hệ thống} \\ \hline
+    \endhead
+    Tầng giao diện người dùng & Vite, React, JavaScript & Xây dựng giao diện tương tác theo phong cách Neo-brutalism, hiển thị bảng nhiệm vụ và bộ đếm thời gian trên màn hình chơi. \\ \hline
+    Tầng ứng dụng nền và xử lý nghiệp vụ & C++, Qt 6 (Qt Quick, Qt WebEngine) & Đóng gói ứng dụng máy tính, nhúng giao diện Web và cài đặt toàn bộ logic hướng đối tượng của trò chơi. \\ \hline
+    Cầu nối giao tiếp nội bộ & Qt WebChannel & Thiết lập kênh truyền thông điệp hai chiều giữa giao diện JavaScript và tầng xử lý nghiệp vụ C++. \\ \hline
+    Hệ quản trị cơ sở dữ liệu & SQLite & Lưu trữ dữ liệu quan hệ cục bộ gọn nhẹ trên máy tính mà không cần cài đặt máy chủ cơ sở dữ liệu ngoài. \\ \hline
+    Công cụ thiết kế giao diện & Figma & Thiết kế sơ đồ luồng trải nghiệm người dùng và giao diện các màn hình chức năng. \\ \hline
+    Công cụ vẽ sơ đồ phân tích thiết kế & Draw.io & Xây dựng hệ thống sơ đồ UML và sơ đồ cơ sở dữ liệu quan hệ. \\ \hline
 \end{xltabular}
 
 \section{Bố cục của báo cáo}
 \label{sec:structure}
-Ngoài phần mở đầu, phần kết luận và phụ lục phân công công việc, nội dung chính của báo cáo được tổ chức thành 4 chương:
+Sau phần đầu gồm bìa, nhận xét, lời cam đoan, lời cảm ơn và bảng phân công công việc, nội dung chính của báo cáo được tổ chức thành 4 chương:
 \begin{itemize}
-    \item Chương 1 -- Khảo sát \& Phân tích yêu cầu nghiệp vụ: Trình bày khái quát thực trạng học từ vựng tiếng Anh, bài toán đặt ra, mục tiêu và phạm vi đề tài, phân tích chi tiết các yêu cầu nghiệp vụ của trò chơi cùng các yêu cầu phi chức năng và công nghệ triển khai.
-    \item Chương 2 -- Thiết kế hệ thống \& Biểu đồ UML: Trình bày mô hình hóa chức năng thông qua sơ đồ Use Case kèm bảng đặc tả kịch bản, sơ đồ tuần tự Sequence Diagram cho các luồng nghiệp vụ chính, sơ đồ lớp Class Diagram phân tầng, mô hình cơ sở dữ liệu quan hệ ERD, đặc tả giao tiếp giữa giao diện và tầng xử lý C++ cùng thiết kế luồng trải nghiệm người dùng.
-    \item Chương 3 -- Nền tảng công nghệ và cấu trúc hệ thống: Trình bày công nghệ sử dụng, tổ chức mã nguồn, kiến trúc tổng thể, phân định trách nhiệm giữa frontend và backend, các luồng giao tiếp cùng mô hình và cách lưu trữ dữ liệu.
-    \item Chương 4 -- Thử nghiệm kiểm thử \& Đánh giá kết quả: Xây dựng bộ kịch bản kiểm thử chức năng bao phủ các tình huống nghiệp vụ và trường hợp biên, đánh giá mức độ hoàn thiện của ứng dụng so với yêu cầu đặt ra và nêu hướng phát triển mở rộng.
+    \item Chương 1 - Khảo sát \& Phân tích yêu cầu nghiệp vụ: Trình bày khái quát thực trạng học từ vựng tiếng Anh, bài toán đặt ra, mục tiêu và phạm vi đề tài, phân tích chi tiết các yêu cầu nghiệp vụ của trò chơi cùng các yêu cầu phi chức năng và công nghệ triển khai.
+    \item Chương 2 - Thiết kế hệ thống \& Biểu đồ UML: Trình bày mô hình hóa chức năng thông qua sơ đồ Use Case kèm bảng đặc tả kịch bản, sơ đồ tuần tự Sequence Diagram cho các luồng nghiệp vụ chính, sơ đồ lớp Class Diagram phân tầng, mô hình cơ sở dữ liệu quan hệ ERD, đặc tả giao tiếp giữa giao diện và tầng xử lý C++ cùng thiết kế luồng trải nghiệm người dùng.
+    \item Chương 3 - Nền tảng công nghệ và cấu trúc hệ thống: Trình bày công nghệ sử dụng, tổ chức mã nguồn, kiến trúc tổng thể, phân định trách nhiệm giữa frontend và backend, các luồng giao tiếp cùng mô hình và cách lưu trữ dữ liệu.
+    \item Chương 4 - Thử nghiệm kiểm thử \& Đánh giá kết quả: Xây dựng bộ kịch bản kiểm thử chức năng bao phủ các tình huống nghiệp vụ và trường hợp biên, đánh giá mức độ hoàn thiện của ứng dụng so với yêu cầu đặt ra và nêu hướng phát triển mở rộng.
 \end{itemize}

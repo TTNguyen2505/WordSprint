@@ -1,0 +1,28 @@
+%%!
+% @file appendix_b_jira_tasks.tex
+% @brief Jira export documenting the project task list.
+
+\chapter{Danh sách công việc trên Jira}
+\label{app:jira_tasks}
+
+Bản xuất dưới đây ghi lại 58 hạng mục công việc của dự án trên Jira, với trạng thái tại 12:04 ngày 03/12/2026. Tài liệu này bổ sung chi tiết cho bảng phân công nhiệm vụ ở phần đầu báo cáo.
+
+\includepdf[
+    pages=-,
+    fitpaper=true,
+    pagecommand={
+        \begin{tikzpicture}[remember picture,overlay]
+            \fill[white]
+                ([xshift=-1pt,yshift=-17pt]current page.north west)
+                rectangle
+                ([xshift=10pt,yshift=-24pt]current page.north west);
+            \node[
+                anchor=north west,
+                inner sep=0pt,
+                outer sep=0pt,
+                text=black,
+                font=\sffamily\fontsize{3pt}{3pt}\selectfont
+            ] at ([xshift=0pt,yshift=-18.8pt]current page.north west) {1-58};
+        \end{tikzpicture}
+    }
+]{assets/appendices/tasks_report.pdf}
