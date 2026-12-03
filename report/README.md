@@ -68,11 +68,12 @@ report/
 ├── main.tex                       # Master document
 ├── main.pdf                       # Compiled report
 ├── assets/
+│   ├── appendices/                 # Supporting PDF documents
 │   ├── figures/ch01/               # Chapter 1 figures
 │   ├── logos/                      # Institutional logo
 │   └── tables/ch01/                # Example table
 ├── backmatter/
-│   ├── appendices/                 # Source-code and survey appendices
+│   ├── appendices/                 # Stage catalog and Jira task export
 │   └── references.bib              # BibTeX references (IEEE style)
 ├── chapters/                       # Introduction through conclusion
 ├── config/
@@ -98,10 +99,10 @@ Edit `config/metadata.tex` before compiling. Replace the sample course, title, s
 \studentclass{Class}
 \cohort{Cohort}
 
-\addauthor{1}{Full Name}{Student ID}{Assigned task}{20\%}
+\addauthor{1}{Full Name}{Student ID}
 ```
 
-The author roster is used by the cover, declaration, and task-assignment pages. Update or remove the sample author entries as needed.
+The author roster is used by the cover, declaration, and task-assignment pages. Keep the task descriptions in `frontmatter/02_task_assignment.tex`. Update or remove the sample author entries as needed.
 
 ### Chapters, references, and assets
 

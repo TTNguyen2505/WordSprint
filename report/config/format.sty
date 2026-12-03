@@ -42,20 +42,16 @@
 \newcounter{authorloopidx}
 
 %%!
-% @brief Registers an author by index, full name, student ID, assigned task, and contribution percentage.
+% @brief Registers an author by index, full name, and student ID.
 % @param #1 Author index / ID (e.g., 1, 2, 3...).
 % @param #2 Full name of the student.
 % @param #3 Student ID number (MSSV).
-% @param #4 Assigned task / responsibilities.
-% @param #5 Contribution percentage.
-\newcommand{\addauthor}[5]{%
+\newcommand{\addauthor}[3]{%
     \ifnum#1>\value{authorcount}%
         \setcounter{authorcount}{#1}%
     \fi
     \expandafter\gdef\csname authorname#1\endcsname{#2}%
     \expandafter\gdef\csname authorid#1\endcsname{#3}%
-    \expandafter\gdef\csname authortask#1\endcsname{#4}%
-    \expandafter\gdef\csname authorcontrib#1\endcsname{#5}%
 }
 
 %%!
@@ -73,18 +69,6 @@
     \fi
 }
 
-\newcommand{\getauthortask}[1]{%
-    \ifcsname authortask#1\endcsname
-        \csname authortask#1\endcsname
-    \fi
-}
-
-\newcommand{\getauthorcontrib}[1]{%
-    \ifcsname authorcontrib#1\endcsname
-        \csname authorcontrib#1\endcsname
-    \fi
-}
-
 \newlength{\authorlabelwidth}
 \setlength{\authorlabelwidth}{5.4cm}
 
@@ -96,12 +80,12 @@
         \ifnum\value{authorloopidx}=1
             \noindent\makebox[\authorlabelwidth][l]{Sinh viên thực hiện:}%
             \parbox[t]{\dimexpr\textwidth-\authorlabelwidth\relax}{%
-                \csname authorid\the\value{authorloopidx}\endcsname\space\textendash\space\csname authorname\the\value{authorloopidx}\endcsname
+                \csname authorid\the\value{authorloopidx}\endcsname\space-\space\csname authorname\the\value{authorloopidx}\endcsname
             }\par
         \else
             \noindent\makebox[\authorlabelwidth][l]{}%
             \parbox[t]{\dimexpr\textwidth-\authorlabelwidth\relax}{%
-                \csname authorid\the\value{authorloopidx}\endcsname\space\textendash\space\csname authorname\the\value{authorloopidx}\endcsname
+                \csname authorid\the\value{authorloopidx}\endcsname\space-\space\csname authorname\the\value{authorloopidx}\endcsname
             }\par
         \fi
         \expandafter\@printauthors
@@ -266,7 +250,7 @@
     {\titlerule*[0.5pc]{.}\contentspage}
 
 \setlist[itemize,1]{
-    label=--,
+    label=-,
     leftmargin=1.9cm,
     labelsep=0.65cm,
     topsep=8pt,
